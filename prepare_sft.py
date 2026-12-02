@@ -34,6 +34,7 @@ from __future__ import annotations
 import os
 import random
 import re
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -344,7 +345,8 @@ def _check_tokenizer_coverage(config: Any, records: list[dict[str, str]]) -> dic
         path = candidate if candidate.is_file() else candidate / "tokenizer.json"
         if path.is_file():
             tokenizer = CharTokenizer.load(path)
-            used_dir = candidate
+            # 统一记录目录，便于把 tokenizer.json 复制进 SFT 数据目录。
+            used_dir = path.parent
             break
     if tokenizer is None:
         return None
@@ -414,6 +416,16 @@ def prepare_sft(config: Any, source: str) -> dict[str, Any]:
             print(f"[prepare_sft] 警告：{split} 切分为空（已显式允许）")
 
     tokenizer_info = _check_tokenizer_coverage(config, valid)
+    if tokenizer_info is not None:
+        # 把 tokenizer 复制进 SFT 数据目录，使数据目录自包含、可随项目移动；
+        # 评估/续训不再依赖 sft_meta 里记录的原机器绝对路径。
+        tokenizer_source = Path(tokenizer_info["tokenizer_dir"]) / "tokenizer.json"
+        target = data_dir / "tokenizer.json"
+        if tokenizer_source.is_file() and tokenizer_source.resolve() != target.resolve():
+            shutil.copy2(tokenizer_source, target)
+        if target.is_file():
+            tokenizer_info["tokenizer_file"] = "tokenizer.json"
+            tokenizer_info["tokenizer_sha256"] = sha256_file(target)
 
     # 写出 JSONL 与元数据。
     split_meta: dict[str, dict[str, Any]] = {}

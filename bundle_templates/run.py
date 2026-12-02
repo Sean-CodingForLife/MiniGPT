@@ -38,6 +38,9 @@ for _stream in (sys.stdout, sys.stderr):
         pass
 
 ROOT = Path(__file__).resolve().parent
+# 不在包内写 __pycache__：任何字节码文件都会让 `export.py --verify`
+# 将 Bundle 判定为被篡改（字节码可以脱离源码执行）。
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT))
 
 from minigpt.tokenization.char import CharTokenizer  # noqa: E402

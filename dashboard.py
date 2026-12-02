@@ -36,6 +36,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--host", default=None, help=f"监听地址，默认 {defaults.web_host}")
     parser.add_argument(
+        "--allow-host",
+        dest="allow_host",
+        action="append",
+        default=None,
+        metavar="HOST",
+        help="额外允许的 Host/Origin 主机名（可重复；域名访问或反向代理时使用）",
+    )
+    parser.add_argument(
         "--port",
         type=int,
         default=None,
@@ -119,6 +127,8 @@ def main(argv: list[str] | None = None) -> int:
             max_jobs=max_jobs,
             python_executable=python_executable,
             verbose=args.verbose,
+            allow_hosts=list(args.allow_host or [])
+            + [item for item in (config.web_allow_hosts or "").split(",") if item.strip()],
         )
     except OSError as exc:
         print(f"无法监听 {host}:{port}: {exc}", file=sys.stderr)

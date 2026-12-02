@@ -6,9 +6,9 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
+from tests._tmp import temp_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = str(ROOT / ".venv" / "Scripts" / "python.exe")
@@ -122,7 +122,7 @@ class ConfigPathTests(unittest.TestCase):
         """验证 配置、项目 相关行为。"""
         from minigpt.config import parse_config
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             root = Path(tmp)
             (root / "cfg.json").write_text(json.dumps({"lr": 0.0005}), encoding="utf-8")
             other = root / "elsewhere"

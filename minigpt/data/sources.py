@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 from ..tokenization import CharTokenizer
-from .binary import read_json, read_uint16_array, read_jsonl
+from .binary import read_json, read_uint16_array, read_jsonl, sha256_file
 from .formatters import encode_sft_example
 
 #: ignore_index 约定（PyTorch cross_entropy 默认值）。
@@ -79,6 +79,7 @@ class PretrainSource:
             path = self._split_path(split)
             if not path.is_file():
                 raise FileNotFoundError(f"缺少预训练数据文件：{path}；请重新运行 prepare.py。")
+            self._verify_split(split, path)
         self._ids["train"] = read_uint16_array(self._split_path("train"))
         self._rng: Any | None = None
 
@@ -122,6 +123,35 @@ class PretrainSource:
             raise ValueError(
                 f"meta.json 的 vocab_size={expected} 与 tokenizer.json 的 "
                 f"{self.vocab_size} 不一致，数据目录可能被混用：{self.data_dir}"
+            )
+
+    def _verify_split(self, split: str, path: Path) -> None:
+        """按 ``meta.json`` 校验分片的大小与 sha256（损坏/混用必须失败）。
+
+        旧数据可能没有哈希字段：缺失时仅做大小校验（若有），保持向后兼容。
+        """
+        entry = (self.metadata.get("splits") or {}).get(split)
+        if not isinstance(entry, dict):
+            return
+        expected_bytes = entry.get("bytes")
+        if expected_bytes is not None:
+            try:
+                actual_bytes = path.stat().st_size
+            except OSError as exc:
+                raise FileNotFoundError(f"无法读取数据分片：{path}") from exc
+            if int(actual_bytes) != int(expected_bytes):
+                raise ValueError(
+                    f"数据分片大小不一致：{path} 实际 {actual_bytes} 字节，"
+                    f"meta.json 记录 {expected_bytes}；数据可能损坏或被改写"
+                )
+        expected_sha = entry.get("sha256")
+        if not expected_sha:
+            return
+        actual_sha = sha256_file(path)
+        if actual_sha != str(expected_sha):
+            raise ValueError(
+                f"数据分片 sha256 不一致：{path}；数据可能损坏或被手动改写，"
+                "请重新运行 prepare.py 生成"
             )
 
     def _load_split(self, split: str) -> array.array:
@@ -214,6 +244,7 @@ class SFTJsonlSource:
             path = self.data_dir / f"{split}.jsonl"
             if not path.is_file():
                 raise FileNotFoundError(f"缺少 SFT 数据文件：{path}；请重新运行 prepare_sft.py。")
+            self._verify_split(split, path)
             records = read_jsonl(path)
             for index, record in enumerate(records):
                 if not isinstance(record.get("q"), str) or not isinstance(record.get("a"), str):
@@ -226,14 +257,44 @@ class SFTJsonlSource:
         self._check_tokenizer_vocab()
 
     # -- tokenizer -----------------------------------------------------
+    def _verify_split(self, split: str, path: Path) -> None:
+        """按 ``sft_meta.json`` 校验 JSONL 分片大小与 sha256。"""
+        entry = (self.metadata.get("splits") or {}).get(split)
+        if not isinstance(entry, dict):
+            return
+        expected_bytes = entry.get("bytes")
+        if expected_bytes is not None:
+            actual_bytes = path.stat().st_size
+            if int(actual_bytes) != int(expected_bytes):
+                raise ValueError(
+                    f"SFT 数据分片大小不一致：{path} 实际 {actual_bytes} 字节，"
+                    f"sft_meta.json 记录 {expected_bytes}"
+                )
+        expected_sha = entry.get("sha256")
+        if expected_sha and sha256_file(path) != str(expected_sha):
+            raise ValueError(
+                f"SFT 数据分片 sha256 不一致：{path}；请重新运行 prepare_sft.py 生成"
+            )
+
     def _resolve_tokenizer(self) -> Any:
-        """按「数据目录 -> sft_meta 记录目录 -> 临时构建」的顺序解析 tokenizer。"""
+        """按「数据目录 -> sft_meta 记录目录 -> 同名兄弟目录 -> 临时构建」解析。
+
+        历史 ``sft_meta.json`` 可能记录原机器的绝对 ``tokenizer_dir``；项目移动后
+        该路径不存在，此时用数据目录的父目录 + 记录目录名做一次相对回退，
+        避免“数据没变、换台机器就评估不了”。
+        """
         candidates: list[Path] = [self.data_dir / "tokenizer.json"]
         tokenizer_info = self.metadata.get("tokenizer") or {}
         recorded = tokenizer_info.get("tokenizer_dir") or self.metadata.get("tokenizer_dir")
         if recorded:
-            candidates.append(Path(recorded) / "tokenizer.json")
-            candidates.append(Path(recorded))
+            recorded_path = Path(recorded)
+            candidates.append(recorded_path / "tokenizer.json")
+            candidates.append(recorded_path)
+            # 记录的是目录名时，在 data/ 下找同名兄弟目录（移动项目后的常见情况）。
+            if recorded_path.name:
+                candidates.append(self.data_dir.parent / recorded_path.name / "tokenizer.json")
+            if not recorded_path.is_absolute():
+                candidates.append(self.data_dir.parent.parent / recorded_path / "tokenizer.json")
         for path in candidates:
             if path.is_file():
                 return CharTokenizer.load(path)

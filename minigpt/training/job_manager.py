@@ -302,7 +302,6 @@ class JobManager:
         """
 
         run_id = validate_run_id(str(run_id))
-        attempt_started = time.time()
         with self._lock:
             record = self._jobs.get(run_id)
         if record is None:
@@ -333,21 +332,6 @@ class JobManager:
             # 的第二次 resume。历史运行（本会话未拉起过）不受影响。
             if run_id in self._launched_runs:
                 raise JobStartError(f"运行 {run_id} 的最近一次进程已收尾，无法重复续训")
-            # 并发 resume 可能在本线程锁外检查后瞬间拉起并结束进程：
-            # 若 status.json 在本次尝试开始之后被写成终态，说明该 run 刚被
-            # 另一并发 resume 占用并收尾，拒绝重复续跑。历史运行的终态文件
-            # 修改时间早于本次尝试，合法续跑不受影响（用 mtime 避免秒级误伤）。
-            status_path = run_dir / "status.json"
-            try:
-                loaded = json.loads(status_path.read_text(encoding="utf-8"))
-                disk_mtime = status_path.stat().st_mtime
-            except (OSError, ValueError):
-                loaded = None
-                disk_mtime = 0.0
-            if isinstance(loaded, dict):
-                disk_status = str(loaded.get("status") or "")
-                if disk_status in TERMINAL_STATUSES and disk_mtime >= attempt_started:
-                    raise JobStartError(f"运行 {run_id} 已处于终态（{disk_status}），无法重复续训")
             self._ensure_slot_locked()
             new_record = self._make_record(
                 run_id,
@@ -363,10 +347,16 @@ class JobManager:
             # 里才标记，两个并发线程会各自持有 created 状态的新记录、都通过
             # is_active 检查，导致双进程写同一 run 目录。
             new_record.status = "starting"
-            self._jobs[run_id] = new_record
-        launched = self._launch_record(new_record, resume=False, premarked=True)
-        with self._lock:
+            # 在锁内、启动子进程之前就占住 run id：即使进程瞬间退出并被
+            # 监控线程收尾，第二个并发 resume 也会在锁内看到这个标记而拒绝。
             self._launched_runs.add(run_id)
+            self._jobs[run_id] = new_record
+        try:
+            launched = self._launch_record(new_record, resume=False, premarked=True)
+        except Exception:
+            with self._lock:
+                self._launched_runs.discard(run_id)
+            raise
         self._append_run_event(
             run_dir,
             run_id,
@@ -435,7 +425,12 @@ class JobManager:
         frozen = self._load_frozen_config(run_id, run_dir)
         config_path = run_dir / "resolved_config.json"
         if not config_path.is_file():
-            config_path = run_dir / "run_config.json"
+            # 历史运行只有 run_config.json（含 argv/config 包装），直接把它当
+            # --config 传入会让解析器撞上未知字段；必须物化成扁平冻结配置。
+            config_path.write_text(
+                json.dumps(frozen, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
         status_data: dict[str, Any] = {}
         try:
             loaded = json.loads((run_dir / "status.json").read_text(encoding="utf-8"))
@@ -460,6 +455,11 @@ class JobManager:
             status,
         )
         with self._lock:
+            # 并发 resume 时，另一个线程可能已经在本线程读盘期间把占位记录
+            # 设为 starting；不能用旧磁盘快照覆盖它，否则复检会误判为 stopped。
+            existing = self._jobs.get(run_id)
+            if existing is not None and existing.is_active:
+                return existing
             self._jobs[run_id] = record
         return record
 
@@ -944,6 +944,9 @@ class JobManager:
             record.ended_at = iso_now()
             record._ended_monotonic = time.monotonic()
             self._processes.pop(job_id, None)
+            # 进程已收尾：允许同一会话再次续训（并发保护靠 is_active 与
+            # status.json 的 mtime，而不是永久拉黑这个 run）。
+            self._launched_runs.discard(job_id)
             handle = self._log_handles.pop(job_id, None)
             if handle is not None:
                 try:

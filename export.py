@@ -54,16 +54,19 @@ def main(argv: list[str] | None = None) -> int:
     if not args.checkpoint:
         print("--checkpoint is required unless --verify is used", file=sys.stderr)
         return 2
-    checkpoint = Path(args.checkpoint).expanduser().resolve()
+    # 相对路径按显式 --project_root（其次项目根）解析，而不是当前工作目录。
+    root = Path(args.project_root).expanduser().resolve() if args.project_root else default_project_root()
+
+    def _resolve(value: str) -> Path:
+        path = Path(value).expanduser()
+        return (path if path.is_absolute() else root / path).resolve()
+
+    checkpoint = _resolve(args.checkpoint)
     if args.output:
-        # 显式输出目录：相对路径按项目根解析，而不是按当前工作目录。
-        output = Path(args.output).expanduser()
-        if not output.is_absolute():
-            output = default_project_root() / output
-        output = output.resolve()
+        output = _resolve(args.output)
     else:
         # 默认约定：dist/<checkpoint 所在 run 目录名>，与现有 dist/ 布局一致。
-        output = default_project_root() / "dist" / checkpoint.parent.name
+        output = root / "dist" / checkpoint.parent.name
     result = export_bundle(
         checkpoint=checkpoint,
         output_dir=output,

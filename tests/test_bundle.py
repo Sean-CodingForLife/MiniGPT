@@ -5,7 +5,6 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -18,6 +17,7 @@ from minigpt.bundle import export_bundle, verify_bundle
 from minigpt.models.gpt import GPT, GPTConfig
 from minigpt.tokenization.char import CharTokenizer
 from minigpt.training.checkpoint import CHECKPOINT_VERSION, save_checkpoint
+from tests._tmp import temp_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -92,7 +92,7 @@ class BundleTests(unittest.TestCase):
 
     def test_export_verify_and_run(self) -> None:
         """验证 导出、校验 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             base = Path(tmp)
             bundle_dir = self._export(base)
             result = {"bundle": str(bundle_dir)}
@@ -126,7 +126,7 @@ class BundleTests(unittest.TestCase):
 
     def test_pure_engine_matches_torch_engine(self) -> None:
         """验证 纯后端 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             base = Path(tmp)
             bundle_dir = self._export(base)
             common = ("--prompt", "he", "--max_new_tokens", "3", "--temperature", "0", "--device", "cpu")
@@ -140,7 +140,7 @@ class BundleTests(unittest.TestCase):
 
     def test_auto_engine_falls_back_to_pure_without_torch(self) -> None:
         """验证 纯后端 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             base = Path(tmp)
             bundle_dir = self._export(base)
             shim = base / "no-torch-shim"

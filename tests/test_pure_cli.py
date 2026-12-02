@@ -9,9 +9,9 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
+from tests._tmp import temp_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "shakespeare_en" / "train.bin"
@@ -37,7 +37,7 @@ class PureCliTests(unittest.TestCase):
 
     def test_pretrain_chat_evaluate_roundtrip(self) -> None:
         """1 步训练产出双 checkpoint，随后 chat 能应答、evaluate 能落 JSON 报告。"""
-        with tempfile.TemporaryDirectory(prefix="minigpt-pure-cli-") as tmp:
+        with temp_dir(prefix="minigpt-pure-cli-") as tmp:
             base = Path(tmp)
             runs_dir = base / "runs"
             pretrain = run(

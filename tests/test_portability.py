@@ -10,9 +10,9 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
+from tests._tmp import temp_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "shakespeare_en"
@@ -32,7 +32,7 @@ class PortabilityTests(unittest.TestCase):
         """从临时目录启动 pretrain.py 也能完成 1 步训练，并只把产物写进 --runs_dir。"""
         if not (DATA / "train.bin").is_file():
             self.skipTest("English data not prepared")
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             command = [
                 sys.executable,
                 str(ROOT / "pretrain.py"),
@@ -69,7 +69,7 @@ class PortabilityTests(unittest.TestCase):
         """checkpoint 拷贝到另一目录后仍可加载，说明内部只保存相对/自描述信息。"""
         if not SMOKE.is_file():
             self.skipTest("smoke checkpoint not available")
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             # 复制而非移动，避免破坏仓库内的 smoke 产物供其他测试复用。
             moved = Path(tmp) / "moved.pt"
             moved.write_bytes(SMOKE.read_bytes())

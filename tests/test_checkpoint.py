@@ -26,6 +26,7 @@ from minigpt.training.checkpoint import (
     save_checkpoint,
     validate_checkpoint,
 )
+from tests._tmp import temp_dir
 
 
 class CheckpointTests(unittest.TestCase):
@@ -46,7 +47,7 @@ class CheckpointTests(unittest.TestCase):
             "model_config": {},
             "tokenizer_state": {"chars": []},
         }
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "ckpt.pt"
             save_checkpoint(path, payload)
             self.assertTrue(path.is_file())
@@ -91,7 +92,7 @@ class CheckpointTests(unittest.TestCase):
                 # 若加载端使用不安全的 torch.load，这里会在反序列化时创建探针文件。
                 return (marker.write_text, ("pwned",))
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "evil.pt"
             torch.save({"payload": Evil()}, path)
             with self.assertRaises(Exception):

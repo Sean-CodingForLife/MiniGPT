@@ -9,7 +9,6 @@ from __future__ import annotations
 import http.client
 import json
 import sys
-import tempfile
 import threading
 import unittest
 from pathlib import Path
@@ -23,12 +22,13 @@ from minigpt.training.project_store import ProjectStore  # noqa: E402
 from minigpt.web.server import create_server  # noqa: E402
 
 from tests.test_web import make_run, write_json  # noqa: E402
+from tests._tmp import temp_dir
 
 
 class ProjectStoreTests(unittest.TestCase):
     """覆盖 ProjectStoreTests 相关行为。"""
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-proj-")
+        self._tmp = temp_dir(prefix="minigpt-proj-")
         self.root = Path(self._tmp.name)
         self.store = ProjectStore(self.root / "projects", project_root=self.root)
 
@@ -91,7 +91,7 @@ class ProjectsApiTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls._tmp = tempfile.TemporaryDirectory(prefix="minigpt-projapi-")
+        cls._tmp = temp_dir(prefix="minigpt-projapi-")
         root = Path(cls._tmp.name)
         cls.runs_dir = root / "runs"
         cls.runs_dir.mkdir(parents=True)
@@ -184,7 +184,7 @@ class LineageTests(unittest.TestCase):
     """血缘字段：服务端推导 parent_run_id、项目校验与自动挂载。"""
 
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-lineage-")
+        self._tmp = temp_dir(prefix="minigpt-lineage-")
         self.root = Path(self._tmp.name)
         (self.root / "pretrain.py").write_text("# stub\n", encoding="utf-8")
         (self.root / "sft.py").write_text("# stub\n", encoding="utf-8")

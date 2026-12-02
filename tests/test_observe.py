@@ -9,7 +9,6 @@ from __future__ import annotations
 import io
 import random
 import sys
-import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -30,6 +29,7 @@ from minigpt.pure.checkpoint import save_pure_checkpoint
 from minigpt.tokenization.char import CharTokenizer
 from minigpt.training.checkpoint import CHECKPOINT_VERSION, save_checkpoint
 from tests.test_pure_backend import make_config
+from tests._tmp import temp_dir
 
 
 def _pure_checkpoint(path: Path) -> None:
@@ -91,7 +91,7 @@ class ObserveDispatchTests(unittest.TestCase):
     """覆盖 ObserveDispatchTests 相关行为。"""
     def test_pure_checkpoint_is_observable(self) -> None:
         """验证 纯后端、checkpoint 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "best.mgckpt"
             _pure_checkpoint(path)
             output = io.StringIO()
@@ -106,7 +106,7 @@ class ObserveDispatchTests(unittest.TestCase):
     def test_pure_checkpoint_attention_mode_gives_clear_error(self) -> None:
         # pure 引擎不记录注意力权重：--attention 必须得到清晰错误而不是崩溃。
         """验证 纯后端、checkpoint、注意力、错误处理 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "best.mgckpt"
             _pure_checkpoint(path)
             output = io.StringIO()
@@ -121,7 +121,7 @@ class ObserveDispatchTests(unittest.TestCase):
     @unittest.skipIf(torch is None, "torch not installed")
     def test_torch_checkpoint_still_observable(self) -> None:
         """验证 checkpoint 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "best.pt"
             _torch_checkpoint(path)
             output = io.StringIO()
@@ -134,7 +134,7 @@ class ObserveDispatchTests(unittest.TestCase):
 
     def test_unknown_checkpoint_suffix_raises_clear_error(self) -> None:
         """验证 checkpoint、错误处理 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "model.bin"
             path.write_bytes(b"not a checkpoint")
             with self.assertRaises(ValueError) as ctx:

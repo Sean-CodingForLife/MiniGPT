@@ -201,24 +201,39 @@ def check_mini_run(
     expected = math.log(max(2, vocab_size))
     initial = float(result.get("initial_loss", float("nan")))
     initial_ok = math.isfinite(initial) and abs(initial - expected) <= loss_tolerance
-    # 只统计有限值：NaN/Inf 梯度说明本步已失败，不计入门禁。
-    grads = [g for g in result.get("grad_norms", []) if math.isfinite(g)]
-    grad_ok = bool(grads) and all(g >= 0 for g in grads) and any(g > 0 for g in grads)
+    # 非有限梯度意味着该步的更新已被后端丢弃：只要出现过一次，门禁就不通过。
+    # 旧实现把这些值直接过滤掉，[nan, 1.0] 会被当成「梯度有限」而放行。
+    raw_grads = list(result.get("grad_norms", []))
+    grads = [g for g in raw_grads if math.isfinite(g)]
+    nonfinite_grads = len(raw_grads) - len(grads)
+    grad_ok = (
+        bool(grads)
+        and nonfinite_grads == 0
+        and all(g >= 0 for g in grads)
+        and any(g > 0 for g in grads)
+    )
     final_train = float(result.get("final_train_loss", float("nan")))
     # 任一值为 NaN 时 drop 也置 NaN，由下面 isfinite 统一判失败。
     drop = initial - final_train if math.isfinite(initial) and math.isfinite(final_train) else float("nan")
     drop_ok = math.isfinite(drop) and drop >= min_drop
+    # 一个成功优化器更新都没有 = 没有发生任何学习：门禁必须失败。
+    successful_updates = int(result.get("successful_updates", 0) or 0)
+    updates_ok = successful_updates > 0
     report = {
-        "passed": bool(initial_ok and grad_ok and drop_ok),
+        "passed": bool(initial_ok and grad_ok and drop_ok and updates_ok),
         "vocab_size": vocab_size,
         "expected_initial_loss": expected,
         "initial_loss": initial,
         "initial_loss_abs_diff": abs(initial - expected) if math.isfinite(initial) else None,
         "initial_loss_ok": initial_ok,
         "grad_norms_count": len(grads),
+        "nonfinite_grad_norms": nonfinite_grads,
         "grad_norm_min": min(grads) if grads else None,
         "grad_norm_max": max(grads) if grads else None,
         "gradient_ok": grad_ok,
+        "successful_updates": successful_updates,
+        "optimizer_updates_ok": updates_ok,
+        "discarded_windows": int(result.get("discarded_windows", 0) or 0),
         "final_train_loss": final_train,
         "loss_drop": drop,
         "loss_drop_ok": drop_ok,
@@ -675,6 +690,10 @@ class Trainer:
             "best_step": -1,
             "stopped_early": False,
             "steps": 0,
+            # 真正执行的优化器更新次数与因非有限数值丢弃的累积窗口数：
+            # 零更新不得被当成「训练完成」。
+            "successful_updates": 0,
+            "discarded_windows": 0,
             # 有界缓冲：长训练不再无限累积梯度/损失。门禁与末段均值只需最近
             # 窗口，2048 远大于 mini-run 步数，统计语义不变。
             "grad_norms": deque(maxlen=2048),
@@ -698,7 +717,9 @@ class Trainer:
             train_losses: deque[float] = deque(maxlen=2048)
             step_index = self.start_iter
             last_completed = self.start_iter
+            attempted_steps = 0
             while step_index < cfg.max_steps:
+                attempted_steps += 1
                 lr = lr_for_step(cfg, step_index)
                 self._set_lr(lr)
 
@@ -745,6 +766,7 @@ class Trainer:
                     # 整个累积窗口作废：只用幸存 micro-batch 的梯度做 step 会
                     # 静默污染更新。在窗口边界清一次梯度并跳过本步。
                     self.backend.zero_grad(self.optimizer)
+                    result["discarded_windows"] += 1
                     print(f"[warn] step {step_index + 1}: non-finite micro-batch loss; window discarded")
                     self.callbacks.on_event(state, "nan_window_discarded", {"step": step_index + 1})
                     step_index += 1
@@ -760,6 +782,8 @@ class Trainer:
                     tokens=micro_tokens,
                 )
                 grad_norm = float(optimizer_result.grad_norm)
+                if optimizer_result.stepped:
+                    result["successful_updates"] += 1
                 if math.isfinite(grad_norm):
                     result["grad_norms"].append(grad_norm)
 
@@ -836,15 +860,44 @@ class Trainer:
                         self.save("last", completed)
                         break
 
-                if completed % cfg.save_interval == 0:
+                if completed % cfg.save_interval == 0 and optimizer_result.stepped:
+                    # 未真正更新的步（非有限梯度）不写 last：checkpoint 不应
+                    # 声称一个没有发生过的训练进度。
                     self.save("last", completed)
 
                 step_index += 1
 
-            self.save("last", last_completed)
             result["steps"] = int(last_completed)
             result["elapsed_s"] = time.monotonic() - started
-            result["status"] = "completed" if not result["stopped_early"] else "stopped"
+            if attempted_steps == 0:
+                # 续训时 start_iter 已等于 max_steps：没有可跑的步，保持原语义。
+                self.save("last", last_completed)
+                result["status"] = "completed"
+            elif result["successful_updates"] == 0:
+                # 每一个累积窗口都被非有限 loss/梯度丢弃：没有发生过任何参数
+                # 更新，不能报 completed（旧实现会保存 last 并返回 completed）。
+                message = (
+                    f"no optimizer update succeeded in {attempted_steps} attempted step(s); "
+                    f"{result['discarded_windows']} accumulated window(s) discarded "
+                    "because of non-finite loss or gradients"
+                )
+                result["status"] = "failed"
+                result["error"] = message
+                state.extra["status"] = "failed"
+                self._write_training_report(result, error=message)
+                self._write_status(
+                    status="failed",
+                    step=int(last_completed),
+                    best_val=self.best_val,
+                    elapsed_s=result["elapsed_s"],
+                    error=message,
+                )
+                self.callbacks.on_train_end(state)
+                print(f"[failed] {message}")
+                return result
+            else:
+                self.save("last", last_completed)
+                result["status"] = "completed" if not result["stopped_early"] else "stopped"
             state.extra["status"] = result["status"]
             self._write_training_report(result)
             self._write_status(
@@ -898,6 +951,8 @@ class Trainer:
             "initial_loss": result.get("initial_loss"),
             "final_train_loss": result.get("final_train_loss"),
             "final_train_loss_note": "末段均值：最后 min(5, 完成步数) 个训练步 loss 的算术平均",
+            "successful_updates": int(result.get("successful_updates", 0) or 0),
+            "discarded_windows": int(result.get("discarded_windows", 0) or 0),
             "elapsed_s": result.get("elapsed_s", 0.0),
             "error": error,
             "created_at": utc_now(),
@@ -911,6 +966,8 @@ class Trainer:
                 "best_step": result.get("best_step", self.early.best_step),
                 "steps": result.get("steps", 0),
                 "elapsed_s": result.get("elapsed_s", 0.0),
+                "successful_updates": int(result.get("successful_updates", 0) or 0),
+                "discarded_windows": int(result.get("discarded_windows", 0) or 0),
             },
             "capability_boundary": _capability_boundary(self.config.stage),
         }

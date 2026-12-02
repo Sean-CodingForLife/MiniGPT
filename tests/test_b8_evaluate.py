@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import sys
-import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -18,6 +17,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from minigpt.web.server import ApiError, DashboardApp  # noqa: E402
+from tests._tmp import temp_dir
 
 ROOT = PROJECT_ROOT
 PYTHON = sys.executable
@@ -71,7 +71,7 @@ def make_run(root: Path, run_id: str, *, checkpoint: str = "best.pt", stage: str
 class EvaluateAppTests(unittest.TestCase):
     """覆盖 EvaluateAppTests 相关行为。"""
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-b8-eval-")
+        self._tmp = temp_dir(prefix="minigpt-b8-eval-")
         self.root = Path(self._tmp.name)
         make_dataset(self.root, "demo_pretrain")
         make_dataset(self.root, "demo_sft", kind="sft")
@@ -219,7 +219,7 @@ class EvaluateHttpTests(unittest.TestCase):
 
         from minigpt.web.server import create_server
 
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-b8-eval-http-")
+        self._tmp = temp_dir(prefix="minigpt-b8-eval-http-")
         self.root = Path(self._tmp.name)
         make_dataset(self.root, "demo_pretrain")
         make_run(self.root, "run-x")

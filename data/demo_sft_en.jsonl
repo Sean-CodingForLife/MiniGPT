@@ -32,106 +32,106 @@
 {"q": "What is the capital of Morocco?", "a": "Rabat", "group": "what is the capital of morocco?", "category": "capitals", "source": "demo_sft_en"}
 {"q": "What is the capital of South Korea?", "a": "Seoul", "group": "what is the capital of south korea?", "category": "capitals", "source": "demo_sft_en"}
 {"q": "What is the capital of Brazil?", "a": "Brasilia", "group": "what is the capital of brazil?", "category": "capitals", "source": "demo_sft_en"}
-{"q": "What is 17 + 14?", "a": "31", "group": "what is 17 + 14?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 25 + 20?", "a": "45", "group": "what is 25 + 20?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 31 + 21?", "a": "52", "group": "what is 31 + 21?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 23 + 16?", "a": "39", "group": "what is 23 + 16?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 28 + 24?", "a": "52", "group": "what is 28 + 24?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 27 + 13?", "a": "40", "group": "what is 27 + 13?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 17 + 15?", "a": "32", "group": "what is 17 + 15?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 15 + 26?", "a": "41", "group": "what is 15 + 26?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 19 + 31?", "a": "50", "group": "what is 19 + 31?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 26 + 18?", "a": "44", "group": "what is 26 + 18?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 20 + 18?", "a": "38", "group": "what is 20 + 18?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 19 + 15?", "a": "34", "group": "what is 19 + 15?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 31 + 14?", "a": "45", "group": "what is 31 + 14?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 13 + 19?", "a": "32", "group": "what is 13 + 19?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 29 + 27?", "a": "56", "group": "what is 29 + 27?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 30 + 31?", "a": "61", "group": "what is 30 + 31?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 20 + 13?", "a": "33", "group": "what is 20 + 13?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 23 + 20?", "a": "43", "group": "what is 23 + 20?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 14 + 13?", "a": "27", "group": "what is 14 + 13?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 24 + 25?", "a": "49", "group": "what is 24 + 25?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 24 + 17?", "a": "41", "group": "what is 24 + 17?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 19 + 19?", "a": "38", "group": "what is 19 + 19?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 22 + 12?", "a": "34", "group": "what is 22 + 12?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 26 + 19?", "a": "45", "group": "what is 26 + 19?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 27 + 31?", "a": "58", "group": "what is 27 + 31?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 12 + 28?", "a": "40", "group": "what is 12 + 28?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 31 + 24?", "a": "55", "group": "what is 31 + 24?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 20 + 16?", "a": "36", "group": "what is 20 + 16?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 27 + 28?", "a": "55", "group": "what is 27 + 28?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 24 + 30?", "a": "54", "group": "what is 24 + 30?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 22 + 24?", "a": "46", "group": "what is 22 + 24?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 12 + 14?", "a": "26", "group": "what is 12 + 14?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 13 + 21?", "a": "34", "group": "what is 13 + 21?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 27 + 19?", "a": "46", "group": "what is 27 + 19?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 29 + 25?", "a": "54", "group": "what is 29 + 25?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 25 + 22?", "a": "47", "group": "what is 25 + 22?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 25 + 12?", "a": "37", "group": "what is 25 + 12?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 23 + 28?", "a": "51", "group": "what is 23 + 28?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 15 + 20?", "a": "35", "group": "what is 15 + 20?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 20 + 25?", "a": "45", "group": "what is 20 + 25?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 20 + 30?", "a": "50", "group": "what is 20 + 30?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 23 + 27?", "a": "50", "group": "what is 23 + 27?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 15 + 24?", "a": "39", "group": "what is 15 + 24?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 24 + 26?", "a": "50", "group": "what is 24 + 26?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 20 + 27?", "a": "47", "group": "what is 20 + 27?", "category": "math_addition", "source": "demo_sft_en"}
-{"q": "What is 58 - 8?", "a": "50", "group": "what is 58 - 8?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 37 - 11?", "a": "26", "group": "what is 37 - 11?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 30 - 12?", "a": "18", "group": "what is 30 - 12?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 45 - 3?", "a": "42", "group": "what is 45 - 3?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 50 - 5?", "a": "45", "group": "what is 50 - 5?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 43 - 12?", "a": "31", "group": "what is 43 - 12?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 51 - 6?", "a": "45", "group": "what is 51 - 6?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 53 - 15?", "a": "38", "group": "what is 53 - 15?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 48 - 12?", "a": "36", "group": "what is 48 - 12?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 52 - 3?", "a": "49", "group": "what is 52 - 3?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 56 - 13?", "a": "43", "group": "what is 56 - 13?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 47 - 6?", "a": "41", "group": "what is 47 - 6?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 40 - 3?", "a": "37", "group": "what is 40 - 3?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 53 - 7?", "a": "46", "group": "what is 53 - 7?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 58 - 3?", "a": "55", "group": "what is 58 - 3?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 43 - 8?", "a": "35", "group": "what is 43 - 8?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 47 - 12?", "a": "35", "group": "what is 47 - 12?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 30 - 8?", "a": "22", "group": "what is 30 - 8?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 45 - 10?", "a": "35", "group": "what is 45 - 10?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 56 - 11?", "a": "45", "group": "what is 56 - 11?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 41 - 10?", "a": "31", "group": "what is 41 - 10?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 47 - 4?", "a": "43", "group": "what is 47 - 4?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 50 - 3?", "a": "47", "group": "what is 50 - 3?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 40 - 4?", "a": "36", "group": "what is 40 - 4?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 41 - 13?", "a": "28", "group": "what is 41 - 13?", "category": "math_subtraction", "source": "demo_sft_en"}
-{"q": "What is 10 times 9?", "a": "90", "group": "what is 10 times 9?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 5 times 9?", "a": "45", "group": "what is 5 times 9?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 6 times 2?", "a": "12", "group": "what is 6 times 2?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 7 times 3?", "a": "21", "group": "what is 7 times 3?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 4 times 8?", "a": "32", "group": "what is 4 times 8?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 9 times 7?", "a": "63", "group": "what is 9 times 7?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 3 times 2?", "a": "6", "group": "what is 3 times 2?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 7 times 8?", "a": "56", "group": "what is 7 times 8?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 2 times 10?", "a": "20", "group": "what is 2 times 10?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 9 times 4?", "a": "36", "group": "what is 9 times 4?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 6 times 3?", "a": "18", "group": "what is 6 times 3?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 4 times 9?", "a": "36", "group": "what is 4 times 9?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 2 times 8?", "a": "16", "group": "what is 2 times 8?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 3 times 3?", "a": "9", "group": "what is 3 times 3?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 6 times 9?", "a": "54", "group": "what is 6 times 9?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 8 times 3?", "a": "24", "group": "what is 8 times 3?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 10 times 4?", "a": "40", "group": "what is 10 times 4?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 8 times 4?", "a": "32", "group": "what is 8 times 4?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 7 times 7?", "a": "49", "group": "what is 7 times 7?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 7 times 4?", "a": "28", "group": "what is 7 times 4?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 3 times 4?", "a": "12", "group": "what is 3 times 4?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 7 times 10?", "a": "70", "group": "what is 7 times 10?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 8 times 6?", "a": "48", "group": "what is 8 times 6?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 9 times 2?", "a": "18", "group": "what is 9 times 2?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 2 times 3?", "a": "6", "group": "what is 2 times 3?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 2 times 9?", "a": "18", "group": "what is 2 times 9?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 8 times 8?", "a": "64", "group": "what is 8 times 8?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 4 times 10?", "a": "40", "group": "what is 4 times 10?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 4 times 5?", "a": "20", "group": "what is 4 times 5?", "category": "math_multiplication", "source": "demo_sft_en"}
-{"q": "What is 6 times 6?", "a": "36", "group": "what is 6 times 6?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is seventeen plus fourteen?", "a": "thirty-one", "group": "what is seventeen plus fourteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-five plus twenty?", "a": "forty-five", "group": "what is twenty-five plus twenty?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is thirty-one plus twenty-one?", "a": "fifty-two", "group": "what is thirty-one plus twenty-one?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-three plus sixteen?", "a": "thirty-nine", "group": "what is twenty-three plus sixteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-eight plus twenty-four?", "a": "fifty-two", "group": "what is twenty-eight plus twenty-four?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-seven plus thirteen?", "a": "forty", "group": "what is twenty-seven plus thirteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is seventeen plus fifteen?", "a": "thirty-two", "group": "what is seventeen plus fifteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is fifteen plus twenty-six?", "a": "forty-one", "group": "what is fifteen plus twenty-six?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is nineteen plus thirty-one?", "a": "fifty", "group": "what is nineteen plus thirty-one?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-six plus eighteen?", "a": "forty-four", "group": "what is twenty-six plus eighteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty plus eighteen?", "a": "thirty-eight", "group": "what is twenty plus eighteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is nineteen plus fifteen?", "a": "thirty-four", "group": "what is nineteen plus fifteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is thirty-one plus fourteen?", "a": "forty-five", "group": "what is thirty-one plus fourteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is thirteen plus nineteen?", "a": "thirty-two", "group": "what is thirteen plus nineteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-nine plus twenty-seven?", "a": "fifty-six", "group": "what is twenty-nine plus twenty-seven?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is thirty plus thirty-one?", "a": "sixty-one", "group": "what is thirty plus thirty-one?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty plus thirteen?", "a": "thirty-three", "group": "what is twenty plus thirteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-three plus twenty?", "a": "forty-three", "group": "what is twenty-three plus twenty?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is fourteen plus thirteen?", "a": "twenty-seven", "group": "what is fourteen plus thirteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-four plus twenty-five?", "a": "forty-nine", "group": "what is twenty-four plus twenty-five?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-four plus seventeen?", "a": "forty-one", "group": "what is twenty-four plus seventeen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is nineteen plus nineteen?", "a": "thirty-eight", "group": "what is nineteen plus nineteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-two plus twelve?", "a": "thirty-four", "group": "what is twenty-two plus twelve?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-six plus nineteen?", "a": "forty-five", "group": "what is twenty-six plus nineteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-seven plus thirty-one?", "a": "fifty-eight", "group": "what is twenty-seven plus thirty-one?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twelve plus twenty-eight?", "a": "forty", "group": "what is twelve plus twenty-eight?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is thirty-one plus twenty-four?", "a": "fifty-five", "group": "what is thirty-one plus twenty-four?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty plus sixteen?", "a": "thirty-six", "group": "what is twenty plus sixteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-seven plus twenty-eight?", "a": "fifty-five", "group": "what is twenty-seven plus twenty-eight?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-four plus thirty?", "a": "fifty-four", "group": "what is twenty-four plus thirty?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-two plus twenty-four?", "a": "forty-six", "group": "what is twenty-two plus twenty-four?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twelve plus fourteen?", "a": "twenty-six", "group": "what is twelve plus fourteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is thirteen plus twenty-one?", "a": "thirty-four", "group": "what is thirteen plus twenty-one?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-seven plus nineteen?", "a": "forty-six", "group": "what is twenty-seven plus nineteen?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-nine plus twenty-five?", "a": "fifty-four", "group": "what is twenty-nine plus twenty-five?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-five plus twenty-two?", "a": "forty-seven", "group": "what is twenty-five plus twenty-two?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-five plus twelve?", "a": "thirty-seven", "group": "what is twenty-five plus twelve?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-three plus twenty-eight?", "a": "fifty-one", "group": "what is twenty-three plus twenty-eight?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is fifteen plus twenty?", "a": "thirty-five", "group": "what is fifteen plus twenty?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty plus twenty-five?", "a": "forty-five", "group": "what is twenty plus twenty-five?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty plus thirty?", "a": "fifty", "group": "what is twenty plus thirty?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-three plus twenty-seven?", "a": "fifty", "group": "what is twenty-three plus twenty-seven?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is fifteen plus twenty-four?", "a": "thirty-nine", "group": "what is fifteen plus twenty-four?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty-four plus twenty-six?", "a": "fifty", "group": "what is twenty-four plus twenty-six?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is twenty plus twenty-seven?", "a": "forty-seven", "group": "what is twenty plus twenty-seven?", "category": "math_addition", "source": "demo_sft_en"}
+{"q": "What is fifty-eight minus eight?", "a": "fifty", "group": "what is fifty-eight minus eight?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is thirty-seven minus eleven?", "a": "twenty-six", "group": "what is thirty-seven minus eleven?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is thirty minus twelve?", "a": "eighteen", "group": "what is thirty minus twelve?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is forty-five minus three?", "a": "forty-two", "group": "what is forty-five minus three?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is fifty minus five?", "a": "forty-five", "group": "what is fifty minus five?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is forty-three minus twelve?", "a": "thirty-one", "group": "what is forty-three minus twelve?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is fifty-one minus six?", "a": "forty-five", "group": "what is fifty-one minus six?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is fifty-three minus fifteen?", "a": "thirty-eight", "group": "what is fifty-three minus fifteen?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is forty-eight minus twelve?", "a": "thirty-six", "group": "what is forty-eight minus twelve?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is fifty-two minus three?", "a": "forty-nine", "group": "what is fifty-two minus three?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is fifty-six minus thirteen?", "a": "forty-three", "group": "what is fifty-six minus thirteen?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is forty-seven minus six?", "a": "forty-one", "group": "what is forty-seven minus six?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is forty minus three?", "a": "thirty-seven", "group": "what is forty minus three?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is fifty-three minus seven?", "a": "forty-six", "group": "what is fifty-three minus seven?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is fifty-eight minus three?", "a": "fifty-five", "group": "what is fifty-eight minus three?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is forty-three minus eight?", "a": "thirty-five", "group": "what is forty-three minus eight?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is forty-seven minus twelve?", "a": "thirty-five", "group": "what is forty-seven minus twelve?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is thirty minus eight?", "a": "twenty-two", "group": "what is thirty minus eight?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is forty-five minus ten?", "a": "thirty-five", "group": "what is forty-five minus ten?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is fifty-six minus eleven?", "a": "forty-five", "group": "what is fifty-six minus eleven?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is forty-one minus ten?", "a": "thirty-one", "group": "what is forty-one minus ten?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is forty-seven minus four?", "a": "forty-three", "group": "what is forty-seven minus four?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is fifty minus three?", "a": "forty-seven", "group": "what is fifty minus three?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is forty minus four?", "a": "thirty-six", "group": "what is forty minus four?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is forty-one minus thirteen?", "a": "twenty-eight", "group": "what is forty-one minus thirteen?", "category": "math_subtraction", "source": "demo_sft_en"}
+{"q": "What is ten times nine?", "a": "ninety", "group": "what is ten times nine?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is five times nine?", "a": "forty-five", "group": "what is five times nine?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is six times two?", "a": "twelve", "group": "what is six times two?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is seven times three?", "a": "twenty-one", "group": "what is seven times three?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is four times eight?", "a": "thirty-two", "group": "what is four times eight?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is nine times seven?", "a": "sixty-three", "group": "what is nine times seven?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is three times two?", "a": "six", "group": "what is three times two?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is seven times eight?", "a": "fifty-six", "group": "what is seven times eight?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is two times ten?", "a": "twenty", "group": "what is two times ten?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is nine times four?", "a": "thirty-six", "group": "what is nine times four?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is six times three?", "a": "eighteen", "group": "what is six times three?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is four times nine?", "a": "thirty-six", "group": "what is four times nine?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is two times eight?", "a": "sixteen", "group": "what is two times eight?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is three times three?", "a": "nine", "group": "what is three times three?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is six times nine?", "a": "fifty-four", "group": "what is six times nine?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is eight times three?", "a": "twenty-four", "group": "what is eight times three?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is ten times four?", "a": "forty", "group": "what is ten times four?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is eight times four?", "a": "thirty-two", "group": "what is eight times four?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is seven times seven?", "a": "forty-nine", "group": "what is seven times seven?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is seven times four?", "a": "twenty-eight", "group": "what is seven times four?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is three times four?", "a": "twelve", "group": "what is three times four?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is seven times ten?", "a": "seventy", "group": "what is seven times ten?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is eight times six?", "a": "forty-eight", "group": "what is eight times six?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is nine times two?", "a": "eighteen", "group": "what is nine times two?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is two times three?", "a": "six", "group": "what is two times three?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is two times nine?", "a": "eighteen", "group": "what is two times nine?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is eight times eight?", "a": "sixty-four", "group": "what is eight times eight?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is four times ten?", "a": "forty", "group": "what is four times ten?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is four times five?", "a": "twenty", "group": "what is four times five?", "category": "math_multiplication", "source": "demo_sft_en"}
+{"q": "What is six times six?", "a": "thirty-six", "group": "what is six times six?", "category": "math_multiplication", "source": "demo_sft_en"}
 {"q": "What is the opposite of big?", "a": "small", "group": "what is the opposite of big?", "category": "opposites", "source": "demo_sft_en"}
 {"q": "What is the opposite of high?", "a": "low", "group": "what is the opposite of high?", "category": "opposites", "source": "demo_sft_en"}
 {"q": "What is the opposite of clean?", "a": "dirty", "group": "what is the opposite of clean?", "category": "opposites", "source": "demo_sft_en"}
@@ -162,26 +162,26 @@
 {"q": "What is the opposite of on?", "a": "off", "group": "what is the opposite of on?", "category": "opposites", "source": "demo_sft_en"}
 {"q": "What is the opposite of hard?", "a": "soft", "group": "what is the opposite of hard?", "category": "opposites", "source": "demo_sft_en"}
 {"q": "What is the opposite of rich?", "a": "poor", "group": "what is the opposite of rich?", "category": "opposites", "source": "demo_sft_en"}
-{"q": "How many legs does a sheep have?", "a": "4", "group": "how many legs does a sheep have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a horse have?", "a": "4", "group": "how many legs does a horse have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a bird have?", "a": "2", "group": "how many legs does a bird have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a duck have?", "a": "2", "group": "how many legs does a duck have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a spider have?", "a": "8", "group": "how many legs does a spider have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a crab have?", "a": "10", "group": "how many legs does a crab have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a centipede have?", "a": "100", "group": "how many legs does a centipede have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a butterfly have?", "a": "6", "group": "how many legs does a butterfly have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a dog have?", "a": "4", "group": "how many legs does a dog have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a rabbit have?", "a": "4", "group": "how many legs does a rabbit have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a chicken have?", "a": "2", "group": "how many legs does a chicken have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a octopus have?", "a": "8", "group": "how many legs does a octopus have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a pig have?", "a": "4", "group": "how many legs does a pig have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a elephant have?", "a": "4", "group": "how many legs does a elephant have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a ant have?", "a": "6", "group": "how many legs does a ant have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a cat have?", "a": "4", "group": "how many legs does a cat have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a frog have?", "a": "4", "group": "how many legs does a frog have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a tiger have?", "a": "4", "group": "how many legs does a tiger have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a cow have?", "a": "4", "group": "how many legs does a cow have?", "category": "animal_legs", "source": "demo_sft_en"}
-{"q": "How many legs does a bee have?", "a": "6", "group": "how many legs does a bee have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a sheep have?", "a": "four", "group": "how many legs does a sheep have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a horse have?", "a": "four", "group": "how many legs does a horse have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a bird have?", "a": "two", "group": "how many legs does a bird have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a duck have?", "a": "two", "group": "how many legs does a duck have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a spider have?", "a": "eight", "group": "how many legs does a spider have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a crab have?", "a": "ten", "group": "how many legs does a crab have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a centipede have?", "a": "one hundred", "group": "how many legs does a centipede have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a butterfly have?", "a": "six", "group": "how many legs does a butterfly have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a dog have?", "a": "four", "group": "how many legs does a dog have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a rabbit have?", "a": "four", "group": "how many legs does a rabbit have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a chicken have?", "a": "two", "group": "how many legs does a chicken have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a octopus have?", "a": "eight", "group": "how many legs does a octopus have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a pig have?", "a": "four", "group": "how many legs does a pig have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a elephant have?", "a": "four", "group": "how many legs does a elephant have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a ant have?", "a": "six", "group": "how many legs does a ant have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a cat have?", "a": "four", "group": "how many legs does a cat have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a frog have?", "a": "four", "group": "how many legs does a frog have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a tiger have?", "a": "four", "group": "how many legs does a tiger have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a cow have?", "a": "four", "group": "how many legs does a cow have?", "category": "animal_legs", "source": "demo_sft_en"}
+{"q": "How many legs does a bee have?", "a": "six", "group": "how many legs does a bee have?", "category": "animal_legs", "source": "demo_sft_en"}
 {"q": "What sound does a owl make?", "a": "hoot", "group": "what sound does a owl make?", "category": "animal_sounds", "source": "demo_sft_en"}
 {"q": "What sound does a dog make?", "a": "woof", "group": "what sound does a dog make?", "category": "animal_sounds", "source": "demo_sft_en"}
 {"q": "What sound does a turkey make?", "a": "gobble", "group": "what sound does a turkey make?", "category": "animal_sounds", "source": "demo_sft_en"}
@@ -221,64 +221,64 @@
 {"q": "Which month comes after July?", "a": "August", "group": "which month comes after july?", "category": "days_months", "source": "demo_sft_en"}
 {"q": "Which day comes after Tuesday?", "a": "Wednesday", "group": "which day comes after tuesday?", "category": "days_months", "source": "demo_sft_en"}
 {"q": "Which month comes after December?", "a": "January", "group": "which month comes after december?", "category": "days_months", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'airplane'?", "a": "8", "group": "how many letters are in the word 'airplane'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'tiger'?", "a": "5", "group": "how many letters are in the word 'tiger'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'pencil'?", "a": "6", "group": "how many letters are in the word 'pencil'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'bicycle'?", "a": "7", "group": "how many letters are in the word 'bicycle'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'flower'?", "a": "6", "group": "how many letters are in the word 'flower'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'cherry'?", "a": "6", "group": "how many letters are in the word 'cherry'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'purple'?", "a": "6", "group": "how many letters are in the word 'purple'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'family'?", "a": "6", "group": "how many letters are in the word 'family'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'notebook'?", "a": "8", "group": "how many letters are in the word 'notebook'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'melon'?", "a": "5", "group": "how many letters are in the word 'melon'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'grape'?", "a": "5", "group": "how many letters are in the word 'grape'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'golden'?", "a": "6", "group": "how many letters are in the word 'golden'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'yellow'?", "a": "6", "group": "how many letters are in the word 'yellow'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'morning'?", "a": "7", "group": "how many letters are in the word 'morning'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'winter'?", "a": "6", "group": "how many letters are in the word 'winter'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'orange'?", "a": "6", "group": "how many letters are in the word 'orange'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'friend'?", "a": "6", "group": "how many letters are in the word 'friend'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'keyboard'?", "a": "8", "group": "how many letters are in the word 'keyboard'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'monitor'?", "a": "7", "group": "how many letters are in the word 'monitor'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'river'?", "a": "5", "group": "how many letters are in the word 'river'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'monkey'?", "a": "6", "group": "how many letters are in the word 'monkey'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'dolphin'?", "a": "7", "group": "how many letters are in the word 'dolphin'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'teacher'?", "a": "7", "group": "how many letters are in the word 'teacher'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'rabbit'?", "a": "6", "group": "how many letters are in the word 'rabbit'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'library'?", "a": "7", "group": "how many letters are in the word 'library'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'peach'?", "a": "5", "group": "how many letters are in the word 'peach'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'garden'?", "a": "6", "group": "how many letters are in the word 'garden'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'apple'?", "a": "5", "group": "how many letters are in the word 'apple'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'banana'?", "a": "6", "group": "how many letters are in the word 'banana'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'penguin'?", "a": "7", "group": "how many letters are in the word 'penguin'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'school'?", "a": "6", "group": "how many letters are in the word 'school'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'giraffe'?", "a": "7", "group": "how many letters are in the word 'giraffe'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'lemon'?", "a": "5", "group": "how many letters are in the word 'lemon'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'window'?", "a": "6", "group": "how many letters are in the word 'window'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'squirrel'?", "a": "8", "group": "how many letters are in the word 'squirrel'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'summer'?", "a": "6", "group": "how many letters are in the word 'summer'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'evening'?", "a": "7", "group": "how many letters are in the word 'evening'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "How many letters are in the word 'elephant'?", "a": "8", "group": "how many letters are in the word 'elephant'?", "category": "letter_count", "source": "demo_sft_en"}
-{"q": "What number comes after 99?", "a": "100", "group": "what number comes after 99?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 59?", "a": "60", "group": "what number comes after 59?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 159?", "a": "160", "group": "what number comes after 159?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 189?", "a": "190", "group": "what number comes after 189?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 9?", "a": "10", "group": "what number comes after 9?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 149?", "a": "150", "group": "what number comes after 149?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 119?", "a": "120", "group": "what number comes after 119?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 79?", "a": "80", "group": "what number comes after 79?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 49?", "a": "50", "group": "what number comes after 49?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 179?", "a": "180", "group": "what number comes after 179?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 199?", "a": "200", "group": "what number comes after 199?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 69?", "a": "70", "group": "what number comes after 69?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 19?", "a": "20", "group": "what number comes after 19?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 29?", "a": "30", "group": "what number comes after 29?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 39?", "a": "40", "group": "what number comes after 39?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 139?", "a": "140", "group": "what number comes after 139?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 169?", "a": "170", "group": "what number comes after 169?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 109?", "a": "110", "group": "what number comes after 109?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 129?", "a": "130", "group": "what number comes after 129?", "category": "next_number", "source": "demo_sft_en"}
-{"q": "What number comes after 89?", "a": "90", "group": "what number comes after 89?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'airplane'?", "a": "eight", "group": "how many letters are in the word 'airplane'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'tiger'?", "a": "five", "group": "how many letters are in the word 'tiger'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'pencil'?", "a": "six", "group": "how many letters are in the word 'pencil'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'bicycle'?", "a": "seven", "group": "how many letters are in the word 'bicycle'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'flower'?", "a": "six", "group": "how many letters are in the word 'flower'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'cherry'?", "a": "six", "group": "how many letters are in the word 'cherry'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'purple'?", "a": "six", "group": "how many letters are in the word 'purple'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'family'?", "a": "six", "group": "how many letters are in the word 'family'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'notebook'?", "a": "eight", "group": "how many letters are in the word 'notebook'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'melon'?", "a": "five", "group": "how many letters are in the word 'melon'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'grape'?", "a": "five", "group": "how many letters are in the word 'grape'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'golden'?", "a": "six", "group": "how many letters are in the word 'golden'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'yellow'?", "a": "six", "group": "how many letters are in the word 'yellow'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'morning'?", "a": "seven", "group": "how many letters are in the word 'morning'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'winter'?", "a": "six", "group": "how many letters are in the word 'winter'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'orange'?", "a": "six", "group": "how many letters are in the word 'orange'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'friend'?", "a": "six", "group": "how many letters are in the word 'friend'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'keyboard'?", "a": "eight", "group": "how many letters are in the word 'keyboard'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'monitor'?", "a": "seven", "group": "how many letters are in the word 'monitor'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'river'?", "a": "five", "group": "how many letters are in the word 'river'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'monkey'?", "a": "six", "group": "how many letters are in the word 'monkey'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'dolphin'?", "a": "seven", "group": "how many letters are in the word 'dolphin'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'teacher'?", "a": "seven", "group": "how many letters are in the word 'teacher'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'rabbit'?", "a": "six", "group": "how many letters are in the word 'rabbit'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'library'?", "a": "seven", "group": "how many letters are in the word 'library'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'peach'?", "a": "five", "group": "how many letters are in the word 'peach'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'garden'?", "a": "six", "group": "how many letters are in the word 'garden'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'apple'?", "a": "five", "group": "how many letters are in the word 'apple'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'banana'?", "a": "six", "group": "how many letters are in the word 'banana'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'penguin'?", "a": "seven", "group": "how many letters are in the word 'penguin'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'school'?", "a": "six", "group": "how many letters are in the word 'school'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'giraffe'?", "a": "seven", "group": "how many letters are in the word 'giraffe'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'lemon'?", "a": "five", "group": "how many letters are in the word 'lemon'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'window'?", "a": "six", "group": "how many letters are in the word 'window'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'squirrel'?", "a": "eight", "group": "how many letters are in the word 'squirrel'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'summer'?", "a": "six", "group": "how many letters are in the word 'summer'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'evening'?", "a": "seven", "group": "how many letters are in the word 'evening'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "How many letters are in the word 'elephant'?", "a": "eight", "group": "how many letters are in the word 'elephant'?", "category": "letter_count", "source": "demo_sft_en"}
+{"q": "What number comes after ninety-nine?", "a": "one hundred", "group": "what number comes after ninety-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after fifty-nine?", "a": "sixty", "group": "what number comes after fifty-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after one hundred fifty-nine?", "a": "one hundred sixty", "group": "what number comes after one hundred fifty-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after one hundred eighty-nine?", "a": "one hundred ninety", "group": "what number comes after one hundred eighty-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after nine?", "a": "ten", "group": "what number comes after nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after one hundred forty-nine?", "a": "one hundred fifty", "group": "what number comes after one hundred forty-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after one hundred nineteen?", "a": "one hundred twenty", "group": "what number comes after one hundred nineteen?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after seventy-nine?", "a": "eighty", "group": "what number comes after seventy-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after forty-nine?", "a": "fifty", "group": "what number comes after forty-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after one hundred seventy-nine?", "a": "one hundred eighty", "group": "what number comes after one hundred seventy-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after one hundred ninety-nine?", "a": "two hundred", "group": "what number comes after one hundred ninety-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after sixty-nine?", "a": "seventy", "group": "what number comes after sixty-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after nineteen?", "a": "twenty", "group": "what number comes after nineteen?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after twenty-nine?", "a": "thirty", "group": "what number comes after twenty-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after thirty-nine?", "a": "forty", "group": "what number comes after thirty-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after one hundred thirty-nine?", "a": "one hundred forty", "group": "what number comes after one hundred thirty-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after one hundred sixty-nine?", "a": "one hundred seventy", "group": "what number comes after one hundred sixty-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after one hundred nine?", "a": "one hundred ten", "group": "what number comes after one hundred nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after one hundred twenty-nine?", "a": "one hundred thirty", "group": "what number comes after one hundred twenty-nine?", "category": "next_number", "source": "demo_sft_en"}
+{"q": "What number comes after eighty-nine?", "a": "ninety", "group": "what number comes after eighty-nine?", "category": "next_number", "source": "demo_sft_en"}
 {"q": "What color do you get by mixing red and yellow?", "a": "orange", "group": "what color do you get by mixing red and yellow?", "category": "colors", "source": "demo_sft_en"}
 {"q": "What color do you get by mixing blue and yellow?", "a": "green", "group": "what color do you get by mixing blue and yellow?", "category": "colors", "source": "demo_sft_en"}
 {"q": "What color do you get by mixing yellow and green?", "a": "lime", "group": "what color do you get by mixing yellow and green?", "category": "colors", "source": "demo_sft_en"}
@@ -402,7 +402,7 @@
 {"q": "How many eyes does a person have?", "a": "two", "group": "how many eyes does a person have?", "category": "facts", "source": "demo_sft_en"}
 {"q": "What do butterflies come from?", "a": "caterpillars", "group": "what do butterflies come from?", "category": "facts", "source": "demo_sft_en"}
 {"q": "What does the earth go around?", "a": "the sun", "group": "what does the earth go around?", "category": "facts", "source": "demo_sft_en"}
-{"q": "Which shape has three sides?", "a": "a triangle", "group": "which shape has three sides?", "category": "facts", "source": "demo_sft_en"}
+{"q": "A triangle has how many sides?", "a": "three", "group": "a triangle has how many sides?", "category": "facts", "source": "demo_sft_en"}
 {"q": "Where do fish live?", "a": "in water", "group": "where do fish live?", "category": "facts", "source": "demo_sft_en"}
 {"q": "At what temperature does water boil?", "a": "100 degrees Celsius", "group": "at what temperature does water boil?", "category": "facts", "source": "demo_sft_en"}
 {"q": "What do plants need to grow?", "a": "sunlight and water", "group": "what do plants need to grow?", "category": "facts", "source": "demo_sft_en"}
@@ -412,47 +412,47 @@
 {"q": "Can penguins fly?", "a": "no", "group": "can penguins fly?", "category": "facts", "source": "demo_sft_en"}
 {"q": "How many hours are in a day?", "a": "24", "group": "how many hours are in a day?", "category": "facts", "source": "demo_sft_en"}
 {"q": "Which planet do we live on?", "a": "earth", "group": "which planet do we live on?", "category": "facts", "source": "demo_sft_en"}
-{"q": "What time is it 2 hours after 10 o'clock?", "a": "12 o'clock", "group": "what time is it 2 hours after 10 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 2 hours after 6 o'clock?", "a": "8 o'clock", "group": "what time is it 2 hours after 6 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 3 hours after 3 o'clock?", "a": "6 o'clock", "group": "what time is it 3 hours after 3 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 3 hours after 7 o'clock?", "a": "10 o'clock", "group": "what time is it 3 hours after 7 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 3 hours after 5 o'clock?", "a": "8 o'clock", "group": "what time is it 3 hours after 5 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 4 hours after 6 o'clock?", "a": "10 o'clock", "group": "what time is it 4 hours after 6 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 3 hours after 11 o'clock?", "a": "2 o'clock", "group": "what time is it 3 hours after 11 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 2 hours after 11 o'clock?", "a": "1 o'clock", "group": "what time is it 2 hours after 11 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 3 hours after 6 o'clock?", "a": "9 o'clock", "group": "what time is it 3 hours after 6 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 4 hours after 1 o'clock?", "a": "5 o'clock", "group": "what time is it 4 hours after 1 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 3 hours after 12 o'clock?", "a": "3 o'clock", "group": "what time is it 3 hours after 12 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 2 hours after 9 o'clock?", "a": "11 o'clock", "group": "what time is it 2 hours after 9 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 2 hours after 1 o'clock?", "a": "3 o'clock", "group": "what time is it 2 hours after 1 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 3 hours after 2 o'clock?", "a": "5 o'clock", "group": "what time is it 3 hours after 2 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 4 hours after 9 o'clock?", "a": "1 o'clock", "group": "what time is it 4 hours after 9 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 4 hours after 4 o'clock?", "a": "8 o'clock", "group": "what time is it 4 hours after 4 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 2 hours after 12 o'clock?", "a": "2 o'clock", "group": "what time is it 2 hours after 12 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 2 hours after 8 o'clock?", "a": "10 o'clock", "group": "what time is it 2 hours after 8 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 3 hours after 10 o'clock?", "a": "1 o'clock", "group": "what time is it 3 hours after 10 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 4 hours after 8 o'clock?", "a": "12 o'clock", "group": "what time is it 4 hours after 8 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 3 hours after 1 o'clock?", "a": "4 o'clock", "group": "what time is it 3 hours after 1 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 4 hours after 3 o'clock?", "a": "7 o'clock", "group": "what time is it 4 hours after 3 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 2 hours after 7 o'clock?", "a": "9 o'clock", "group": "what time is it 2 hours after 7 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 2 hours after 4 o'clock?", "a": "6 o'clock", "group": "what time is it 2 hours after 4 o'clock?", "category": "time", "source": "demo_sft_en"}
-{"q": "What time is it 4 hours after 12 o'clock?", "a": "4 o'clock", "group": "what time is it 4 hours after 12 o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it two hours after ten o'clock?", "a": "twelve o'clock", "group": "what time is it two hours after ten o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it two hours after six o'clock?", "a": "eight o'clock", "group": "what time is it two hours after six o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it three hours after three o'clock?", "a": "six o'clock", "group": "what time is it three hours after three o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it three hours after seven o'clock?", "a": "ten o'clock", "group": "what time is it three hours after seven o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it three hours after five o'clock?", "a": "eight o'clock", "group": "what time is it three hours after five o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it four hours after six o'clock?", "a": "ten o'clock", "group": "what time is it four hours after six o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it three hours after eleven o'clock?", "a": "two o'clock", "group": "what time is it three hours after eleven o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it two hours after eleven o'clock?", "a": "one o'clock", "group": "what time is it two hours after eleven o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it three hours after six o'clock?", "a": "nine o'clock", "group": "what time is it three hours after six o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it four hours after one o'clock?", "a": "five o'clock", "group": "what time is it four hours after one o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it three hours after twelve o'clock?", "a": "three o'clock", "group": "what time is it three hours after twelve o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it two hours after nine o'clock?", "a": "eleven o'clock", "group": "what time is it two hours after nine o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it two hours after one o'clock?", "a": "three o'clock", "group": "what time is it two hours after one o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it three hours after two o'clock?", "a": "five o'clock", "group": "what time is it three hours after two o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it four hours after nine o'clock?", "a": "one o'clock", "group": "what time is it four hours after nine o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it four hours after four o'clock?", "a": "eight o'clock", "group": "what time is it four hours after four o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it two hours after twelve o'clock?", "a": "two o'clock", "group": "what time is it two hours after twelve o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it two hours after eight o'clock?", "a": "ten o'clock", "group": "what time is it two hours after eight o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it three hours after ten o'clock?", "a": "one o'clock", "group": "what time is it three hours after ten o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it four hours after eight o'clock?", "a": "twelve o'clock", "group": "what time is it four hours after eight o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it three hours after one o'clock?", "a": "four o'clock", "group": "what time is it three hours after one o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it four hours after three o'clock?", "a": "seven o'clock", "group": "what time is it four hours after three o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it two hours after seven o'clock?", "a": "nine o'clock", "group": "what time is it two hours after seven o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it two hours after four o'clock?", "a": "six o'clock", "group": "what time is it two hours after four o'clock?", "category": "time", "source": "demo_sft_en"}
+{"q": "What time is it four hours after twelve o'clock?", "a": "four o'clock", "group": "what time is it four hours after twelve o'clock?", "category": "time", "source": "demo_sft_en"}
 {"q": "What shape is round?", "a": "a circle", "group": "what shape is round?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "Which shape has 6 sides?", "a": "hexagon", "group": "which shape has 6 sides?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "Which shape has 8 sides?", "a": "octagon", "group": "which shape has 8 sides?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "Which shape has 3 sides?", "a": "triangle", "group": "which shape has 3 sides?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "How many sides does a pentagon have?", "a": "5", "group": "how many sides does a pentagon have?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "Which shape has six sides?", "a": "hexagon", "group": "which shape has six sides?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "Which shape has eight sides?", "a": "octagon", "group": "which shape has eight sides?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "Which shape has three sides?", "a": "triangle", "group": "which shape has three sides?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "How many sides does a pentagon have?", "a": "five", "group": "how many sides does a pentagon have?", "category": "shapes", "source": "demo_sft_en"}
 {"q": "What shape has four equal sides?", "a": "a square", "group": "what shape has four equal sides?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "How many sides does a hexagon have?", "a": "6", "group": "how many sides does a hexagon have?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "How many sides does a rhombus have?", "a": "4", "group": "how many sides does a rhombus have?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "Which shape has 7 sides?", "a": "heptagon", "group": "which shape has 7 sides?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "How many sides does a triangle have?", "a": "3", "group": "how many sides does a triangle have?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "How many sides does a heptagon have?", "a": "7", "group": "how many sides does a heptagon have?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "How many sides does a square have?", "a": "4", "group": "how many sides does a square have?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "How many sides does a octagon have?", "a": "8", "group": "how many sides does a octagon have?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "How many sides does a circle have?", "a": "0", "group": "how many sides does a circle have?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "Which shape has 5 sides?", "a": "pentagon", "group": "which shape has 5 sides?", "category": "shapes", "source": "demo_sft_en"}
-{"q": "How many sides does a rectangle have?", "a": "4", "group": "how many sides does a rectangle have?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "How many sides does a hexagon have?", "a": "six", "group": "how many sides does a hexagon have?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "How many sides does a rhombus have?", "a": "four", "group": "how many sides does a rhombus have?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "Which shape has seven sides?", "a": "heptagon", "group": "which shape has seven sides?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "How many sides does a triangle have?", "a": "three", "group": "how many sides does a triangle have?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "How many sides does a heptagon have?", "a": "seven", "group": "how many sides does a heptagon have?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "How many sides does a square have?", "a": "four", "group": "how many sides does a square have?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "How many sides does a octagon have?", "a": "eight", "group": "how many sides does a octagon have?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "How many sides does a circle have?", "a": "zero", "group": "how many sides does a circle have?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "Which shape has five sides?", "a": "pentagon", "group": "which shape has five sides?", "category": "shapes", "source": "demo_sft_en"}
+{"q": "How many sides does a rectangle have?", "a": "four", "group": "how many sides does a rectangle have?", "category": "shapes", "source": "demo_sft_en"}
 {"q": "What is the past tense of 'run'?", "a": "ran", "group": "what is the past tense of 'run'?", "category": "grammar", "source": "demo_sft_en"}
 {"q": "What is the past tense of 'sleep'?", "a": "slept", "group": "what is the past tense of 'sleep'?", "category": "grammar", "source": "demo_sft_en"}
 {"q": "What is the past tense of 'drink'?", "a": "drank", "group": "what is the past tense of 'drink'?", "category": "grammar", "source": "demo_sft_en"}

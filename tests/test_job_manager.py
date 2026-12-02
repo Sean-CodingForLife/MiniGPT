@@ -15,7 +15,6 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -37,6 +36,7 @@ from minigpt.training.job_manager import (  # noqa: E402
     default_command_builder,
     normalize_config,
 )
+from tests._tmp import temp_dir
 
 PYTHON = sys.executable
 
@@ -147,7 +147,7 @@ class TestNormalizeConfig(unittest.TestCase):
 
     def test_project_root_is_forced(self):
         """验证 项目 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             root = Path(tmp).resolve()
             config = normalize_config(
                 {"project_root": "C:/somewhere/else"},
@@ -162,7 +162,7 @@ class TestConfigStore(unittest.TestCase):
     """configs/ 目录读写。"""
 
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-configs-")
+        self._tmp = temp_dir(prefix="minigpt-configs-")
         self.configs_dir = Path(self._tmp.name) / "configs"
         self.store = ConfigStore(self.configs_dir, project_root=PROJECT_ROOT)
 
@@ -219,7 +219,7 @@ class TestDefaultCommandBuilder(unittest.TestCase):
     """默认命令只允许固定脚本 + 冻结配置。"""
 
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-cmd-")
+        self._tmp = temp_dir(prefix="minigpt-cmd-")
         self.root = Path(self._tmp.name)
         (self.root / "pretrain.py").write_text("print('pretrain')\n", encoding="utf-8")
         (self.root / "sft.py").write_text("print('sft')\n", encoding="utf-8")
@@ -262,7 +262,7 @@ class TestJobManager(unittest.TestCase):
     """任务管理器的进程生命周期（全部使用假命令）。"""
 
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-jobs-")
+        self._tmp = temp_dir(prefix="minigpt-jobs-")
         self.project = Path(self._tmp.name) / "project"
         self.project.mkdir()
         self.runs_dir = self.project / "runs"

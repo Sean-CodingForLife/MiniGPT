@@ -15,7 +15,6 @@ import io
 import json
 import os
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -25,6 +24,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from minigpt.config import parse_config  # noqa: E402
 from minigpt.tokenization import CharTokenizer  # noqa: E402
+from tests._tmp import temp_dir
 
 
 class ChatPromptGuardTests(unittest.TestCase):
@@ -47,7 +47,7 @@ class ConfigPathGuardTests(unittest.TestCase):
 
     def test_relative_config_resolved_against_project_root(self) -> None:
         """在其它工作目录下启动时，conf/my.json 仍要能按项目根解析到并读到 n_layer。"""
-        with tempfile.TemporaryDirectory(prefix="minigpt-cfg-") as tmp:
+        with temp_dir(prefix="minigpt-cfg-") as tmp:
             root = Path(tmp)
             (root / "conf").mkdir()
             (root / "conf" / "my.json").write_text(
@@ -75,7 +75,7 @@ class VocabExtraLeakGuardTests(unittest.TestCase):
         """构造 data/sft_demo/val.jsonl 作为词表来源，应输出含「泄漏」的提示。"""
         import prepare
 
-        with tempfile.TemporaryDirectory(prefix="minigpt-leak-") as tmp:
+        with temp_dir(prefix="minigpt-leak-") as tmp:
             root = Path(tmp)
             sft_dir = root / "data" / "sft_demo"
             sft_dir.mkdir(parents=True)

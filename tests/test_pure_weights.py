@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import json
 import struct
-import tempfile
 import unittest
 from pathlib import Path
 
 from minigpt.pure import weights
+from tests._tmp import temp_dir
 
 
 def sample_state() -> dict[str, tuple[tuple[int, ...], list[float]]]:
@@ -27,7 +27,7 @@ class WeightFileTests(unittest.TestCase):
     """验证权重文件保存/加载的往返一致性及各类损坏输入的拒绝行为。"""
 
     def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = temp_dir()
         self.path = Path(self.tmp.name) / "weights.f32"
 
     def tearDown(self) -> None:

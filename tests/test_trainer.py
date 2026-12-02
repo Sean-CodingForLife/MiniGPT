@@ -1,7 +1,6 @@
 """针对 `test_trainer.py` 的单元测试与回归保护。"""
 from __future__ import annotations
 
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -12,6 +11,7 @@ except ImportError:
 from minigpt.config import Config
 from minigpt.training.checkpoint import load_checkpoint, validate_checkpoint
 from minigpt.training.trainer import Trainer, check_mini_run, cosine_lr
+from tests._tmp import temp_dir
 
 
 class FakeTokenizer:
@@ -90,7 +90,7 @@ class TrainerTests(unittest.TestCase):
 
     def test_training_writes_artifacts_and_resumes(self) -> None:
         """验证 训练 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = self._config(tmp)
             trainer = self._make(config)
             result = trainer.train()
@@ -125,11 +125,39 @@ class TrainerTests(unittest.TestCase):
             "initial_loss": 4.2,
             "final_train_loss": 3.9,
             "grad_norms": [0.5, 0.4, 0.6],
+            "successful_updates": 3,
         }
         report = check_mini_run(good, vocab_size=68, loss_tolerance=0.5, min_drop=0.2)
         self.assertTrue(report["passed"])
         bad = {"initial_loss": 1.0, "final_train_loss": 0.9, "grad_norms": []}
         self.assertFalse(check_mini_run(bad, vocab_size=68)["passed"])
+        # 零次成功优化器更新不得通过；出现非有限梯度同样不得通过。
+        no_updates = dict(good, successful_updates=0)
+        self.assertFalse(check_mini_run(no_updates, vocab_size=68)["passed"])
+        poisoned = dict(good, grad_norms=[float("nan"), 1.0])
+        self.assertFalse(check_mini_run(poisoned, vocab_size=68)["passed"])
+
+    def test_zero_successful_updates_marks_failed(self) -> None:
+        """R04：每个窗口都没能更新参数时，结局必须是 failed，且不写 last。"""
+        import json
+        import types
+
+        with temp_dir() as tmp:
+            config = self._config(tmp, max_steps=2, save_interval=1)
+            trainer = self._make(config)
+            # 模拟后端因非有限梯度而拒绝更新（torch / pure 都会退回 stepped=False）。
+            trainer.backend.optimizer_step = lambda *args, **kwargs: types.SimpleNamespace(
+                grad_norm=float("nan"), stepped=False
+            )
+            result = trainer.train()
+            self.assertEqual(result["status"], "failed")
+            self.assertEqual(result["successful_updates"], 0)
+            self.assertFalse((trainer.run_dir / "last.pt").exists(), "零更新不应写 last.pt")
+            report = json.loads((trainer.run_dir / "training_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["status"], "failed")
+            self.assertIn("no optimizer update", report["error"])
+            status = json.loads((trainer.run_dir / "status.json").read_text(encoding="utf-8"))
+            self.assertEqual(status["status"], "failed")
 
     def test_cosine_schedule(self) -> None:
         """验证 学习率调度 相关行为。"""

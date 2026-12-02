@@ -14,7 +14,6 @@ import io
 import json
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -30,6 +29,7 @@ from minigpt.training.job_manager import (  # noqa: E402
     normalize_config,
 )
 from minigpt.web.server import ApiError, DashboardApp  # noqa: E402
+from tests._tmp import temp_dir
 
 PYTHON = sys.executable
 
@@ -63,7 +63,7 @@ class TempAppMixin(unittest.TestCase):
     """临时项目根 + runs/demo/best.pt 的 DashboardApp 夹具。"""
 
     def setUp(self) -> None:
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-b4-")
+        self._tmp = temp_dir(prefix="minigpt-b4-")
         self.root = Path(self._tmp.name).resolve()
         self.runs_dir = self.root / "runs"
         (self.runs_dir / "demo").mkdir(parents=True)
@@ -97,7 +97,7 @@ class WorkerErrorProtocolTests(unittest.TestCase):
     """覆盖 WorkerErrorProtocolTests 相关行为。"""
     def test_batch_bad_checkpoint_emits_json_error(self) -> None:
         """验证 checkpoint、错误处理 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             bad = Path(tmp) / "missing.pt"
             request = json.dumps({"checkpoint": str(bad), "prompt": "hi"})
             result = run_worker(request)
@@ -126,7 +126,7 @@ class WorkerErrorProtocolTests(unittest.TestCase):
 
     def test_stream_bad_checkpoint_emits_json_error_with_code(self) -> None:
         """验证 流式输出、checkpoint、错误处理 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             bad = Path(tmp) / "missing.pt"
             request = json.dumps(
                 {"checkpoint": str(bad), "prompt": "hi", "stream": True}
@@ -215,7 +215,7 @@ class ServerBatchErrorSanitizationTests(TempAppMixin):
 class RunIdAllocationTests(unittest.TestCase):
     """覆盖 RunIdAllocationTests 相关行为。"""
     def setUp(self) -> None:
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-b4-runid-")
+        self._tmp = temp_dir(prefix="minigpt-b4-runid-")
         self.project = Path(self._tmp.name) / "project"
         self.project.mkdir()
         self.runs_dir = self.project / "runs"
@@ -589,7 +589,7 @@ class StreamStderrCaptureTests(unittest.TestCase):
 
         from minigpt.web.server import create_server
 
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-b4-stream-")
+        self._tmp = temp_dir(prefix="minigpt-b4-stream-")
         self.root = Path(self._tmp.name).resolve()
         (self.root / "runs" / "demo").mkdir(parents=True)
         (self.root / "runs" / "demo" / "best.pt").write_bytes(b"fake")

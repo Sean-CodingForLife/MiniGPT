@@ -265,7 +265,7 @@ EN_FACTS = [
     ("What do bees make?", "honey"),
     ("Can penguins fly?", "no"),
     ("Where do camels live?", "in the desert"),
-    ("Which shape has three sides?", "a triangle"),
+    ("A triangle has how many sides?", "three"),
     ("Which planet do we live on?", "earth"),
     ("What is the largest animal in the ocean?", "the blue whale"),
 ]
@@ -310,27 +310,52 @@ EN_SHAPES = [
 EN_NEXT_NUMBERS = [9, 19, 29, 39, 49, 59, 69, 79, 89, 99, 109, 119, 129, 139, 149, 159, 169, 179, 189, 199]
 
 
+_EN_UNITS = (
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+    "seventeen", "eighteen", "nineteen",
+)
+_EN_TENS = ("", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+
+
+def _number_words(value: int) -> str:
+    """把 0..999 的整数写成英文单词（字符级词表不含数字，避免 unk）。"""
+    number = int(value)
+    if number < 0:
+        return "minus " + _number_words(-number)
+    if number < 20:
+        return _EN_UNITS[number]
+    if number < 100:
+        tens, rest = divmod(number, 10)
+        return _EN_TENS[tens] + (f"-{_EN_UNITS[rest]}" if rest else "")
+    if number < 1000:
+        hundreds, rest = divmod(number, 100)
+        text = f"{_EN_UNITS[hundreds]} hundred"
+        return text + (f" {_number_words(rest)}" if rest else "")
+    return str(number)
+
+
 def _en_families() -> list[tuple[str, int, list[tuple[str, str]]]]:
     """英文 20 个类别，合计 500 条。"""
     addition = [
-        (f"What is {a} + {b}?", str(a + b))
+        (f"What is {_number_words(a)} plus {_number_words(b)}?", _number_words(a + b))
         for a in range(12, 32)
         for b in range(12, 32)
     ]
     subtraction = [
-        (f"What is {a} - {b}?", str(a - b))
+        (f"What is {_number_words(a)} minus {_number_words(b)}?", _number_words(a - b))
         for a in range(30, 60)
         for b in range(2, 16)
     ]
     multiplication = [
-        (f"What is {a} times {b}?", str(a * b))
+        (f"What is {_number_words(a)} times {_number_words(b)}?", _number_words(a * b))
         for a in range(2, 11)
         for b in range(2, 11)
     ]
     hours = [
         (
-            f"What time is it {offset} hours after {hour} o'clock?",
-            f"{_clock12(hour + offset)} o'clock",
+            f"What time is it {_number_words(offset)} hours after {_number_words(hour)} o'clock?",
+            f"{_number_words(_clock12(hour + offset))} o'clock",
         )
         for hour in range(1, 13)
         for offset in (2, 3, 4)
@@ -341,15 +366,15 @@ def _en_families() -> list[tuple[str, int, list[tuple[str, str]]]]:
         ("math_subtraction", 25, _shuffled(subtraction, "en:sub")),
         ("math_multiplication", 30, _shuffled(multiplication, "en:mul")),
         ("opposites", 30, _shuffled([(f"What is the opposite of {w}?", opp) for w, opp in EN_OPPOSITES], "en:opp")),
-        ("animal_legs", 20, _shuffled([(f"How many legs does a {animal} have?", str(legs)) for animal, legs in EN_ANIMAL_LEGS.items()], "en:legs")),
+        ("animal_legs", 20, _shuffled([(f"How many legs does a {animal} have?", _number_words(legs)) for animal, legs in EN_ANIMAL_LEGS.items()], "en:legs")),
         ("animal_sounds", 20, _shuffled([(f"What sound does a {animal} make?", sound) for animal, sound in EN_ANIMAL_SOUNDS.items()], "en:sound")),
         ("days_months", 19, _shuffled(
             [(f"Which day comes after {day}?", EN_DAYS[(i + 1) % 7]) for i, day in enumerate(EN_DAYS)]
             + [(f"Which month comes after {month}?", EN_MONTHS[(i + 1) % 12]) for i, month in enumerate(EN_MONTHS)],
             "en:day",
         )),
-        ("letter_count", 38, _shuffled([(f"How many letters are in the word '{w}'?", str(len(w))) for w in EN_LETTER_WORDS], "en:letter")),
-        ("next_number", 20, _shuffled([(f"What number comes after {n}?", str(n + 1)) for n in EN_NEXT_NUMBERS], "en:next")),
+        ("letter_count", 38, _shuffled([(f"How many letters are in the word '{w}'?", _number_words(len(w))) for w in EN_LETTER_WORDS], "en:letter")),
+        ("next_number", 20, _shuffled([(f"What number comes after {_number_words(n)}?", _number_words(n + 1)) for n in EN_NEXT_NUMBERS], "en:next")),
         ("colors", 8, _shuffled([(f"What color do you get by mixing {one} and {two}?", mixed) for one, two, mixed in EN_COLORS], "en:color")),
         ("greetings", 30, _shuffled(EN_GREETINGS, "en:greet")),
         ("spelling", 25, _shuffled([(f"How do you spell '{w}'?", "-".join(w)) for w in EN_SPELLING], "en:spell")),
@@ -358,11 +383,11 @@ def _en_families() -> list[tuple[str, int, list[tuple[str, str]]]]:
         ("facts", 20, _shuffled(EN_FACTS, "en:fact")),
         ("time", 25, _shuffled(hours, "en:time")),
         ("shapes", 16, _shuffled(
-            [(f"How many sides does a {shape} have?", str(sides)) for shape, sides in EN_SHAPES]
-            + [(f"Which shape has {sides} sides?", shape) for shape, sides in EN_SHAPES
+            [(f"How many sides does a {shape} have?", _number_words(sides)) for shape, sides in EN_SHAPES]
+            + [(f"Which shape has {_number_words(sides)} sides?", shape) for shape, sides in EN_SHAPES
                if sum(1 for _s, n in EN_SHAPES if n == sides) == 1]
             + [
-                ("How many sides does a circle have?", "0"),
+                ("How many sides does a circle have?", "zero"),
                 ("What shape has four equal sides?", "a square"),
                 ("What shape is round?", "a circle"),
             ],

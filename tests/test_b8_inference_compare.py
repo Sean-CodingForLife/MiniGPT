@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import sys
-import tempfile
 import threading
 import unittest
 from pathlib import Path
@@ -14,6 +13,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from minigpt.web.server import ApiError, DashboardApp, create_server  # noqa: E402
+from tests._tmp import temp_dir
 
 ROOT = PROJECT_ROOT
 PYTHON = sys.executable
@@ -47,7 +47,7 @@ def make_app(root: Path) -> DashboardApp:
 class InferenceCompareAppTests(unittest.TestCase):
     """覆盖 InferenceCompareAppTests 相关行为。"""
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-b8-infcmp-")
+        self._tmp = temp_dir(prefix="minigpt-b8-infcmp-")
         self.root = Path(self._tmp.name)
         self.app = make_app(self.root)
 
@@ -169,7 +169,7 @@ class InferenceCompareWorkerTests(unittest.TestCase):
     """真实子进程（假 worker 脚本）：参数透传 + 错误组隔离。"""
 
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-b8-infcmp-worker-")
+        self._tmp = temp_dir(prefix="minigpt-b8-infcmp-worker-")
         self.root = Path(self._tmp.name)
         self.app = make_app(self.root)
         self.app._inference_command = lambda: [PYTHON, "-u", "-c", ECHO_WORKER]  # type: ignore[method-assign]
@@ -213,7 +213,7 @@ class InferenceCompareWorkerTests(unittest.TestCase):
 class InferenceCompareHttpTests(unittest.TestCase):
     """覆盖 InferenceCompareHttpTests 相关行为。"""
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-b8-infcmp-http-")
+        self._tmp = temp_dir(prefix="minigpt-b8-infcmp-http-")
         self.root = Path(self._tmp.name)
         (self.root / "runs" / "demo").mkdir(parents=True)
         (self.root / "runs" / "demo" / "best.pt").write_bytes(b"fake")
@@ -310,7 +310,7 @@ class WorkerRepetitionRealModelTests(unittest.TestCase):
         from minigpt.models.gpt import GPT, GPTConfig
         from minigpt.tokenization.char import CharTokenizer
 
-        cls._tmp = tempfile.TemporaryDirectory(prefix="minigpt-b8-worker-real-")
+        cls._tmp = temp_dir(prefix="minigpt-b8-worker-real-")
         root = Path(cls._tmp.name)
         run_dir = root / "runs" / "demo"
         run_dir.mkdir(parents=True)

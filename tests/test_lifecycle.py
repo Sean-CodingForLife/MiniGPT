@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import sys
-import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -17,6 +16,7 @@ from pathlib import Path
 from minigpt.config import Config
 from minigpt.pure.backend import PureBackend
 from minigpt.training.job_manager import JobManager, JobStartError
+from tests._tmp import temp_dir
 
 PYTHON = sys.executable
 
@@ -131,7 +131,7 @@ class DraftStartContractTests(unittest.TestCase):
 
     def test_draft_dir_starts_and_completes(self):
         """验证 `test_draft_dir_starts_and_completes` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp)
             write_draft(Path(config.runs_dir) / config.run_name)
             trainer = make_pure_trainer(config)
@@ -142,7 +142,7 @@ class DraftStartContractTests(unittest.TestCase):
     def test_real_artifacts_refuse_overwrite(self):
         """验证 `test_real_artifacts_refuse_overwrite` 对应的行为约定。"""
         for artifact in ("metrics.csv", "last.mgckpt", "training_report.json", "run_config.json"):
-            with self.subTest(artifact=artifact), tempfile.TemporaryDirectory() as tmp:
+            with self.subTest(artifact=artifact), temp_dir() as tmp:
                 config = make_config(tmp)
                 run_dir = Path(config.runs_dir) / config.run_name
                 write_draft(run_dir)
@@ -152,7 +152,7 @@ class DraftStartContractTests(unittest.TestCase):
 
     def test_resume_still_allowed_with_artifacts(self):
         """验证 断点续训 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp)
             trainer = make_pure_trainer(config)
             trainer.train()
@@ -175,7 +175,7 @@ class DiskTerminalStatusTests(unittest.TestCase):
 
     def test_completed_writes_disk_terminal(self):
         """验证 `test_completed_writes_disk_terminal` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             manager = self._manager(tmp, [PYTHON, "-u", "-c", "print('ok', flush=True)"])
             try:
                 record = manager.start_job(config={"stage": "pretrain"}, run_name="disk-ok")
@@ -187,7 +187,7 @@ class DiskTerminalStatusTests(unittest.TestCase):
 
     def test_hard_kill_writes_disk_terminal(self):
         """验证 `test_hard_kill_writes_disk_terminal` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             command = [PYTHON, "-u", "-c", "import time; print('up', flush=True); time.sleep(60)"]
             manager = self._manager(tmp, command)
             try:
@@ -202,7 +202,7 @@ class DiskTerminalStatusTests(unittest.TestCase):
 
     def test_spawn_failure_writes_disk_failed(self):
         """验证 失败路径 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             missing = str(Path(tmp) / "no-such-python.exe")
             manager = self._manager(tmp, [missing, "-c", "pass"])
             try:
@@ -231,7 +231,7 @@ class HeartbeatTests(unittest.TestCase):
         """验证 `test_slow_steps_keep_heartbeat_fresh` 对应的行为约定。"""
         from minigpt.training.callbacks import TelemetryCallback
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, log_interval=100, callbacks="telemetry")
             run_dir = Path(tmp) / "runs" / config.run_name
             run_dir.mkdir(parents=True)
@@ -253,7 +253,7 @@ class HeartbeatTests(unittest.TestCase):
         """验证 `test_heartbeat_throttled_within_one_second` 对应的行为约定。"""
         from minigpt.training.callbacks import TelemetryCallback
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, log_interval=100, callbacks="telemetry")
             run_dir = Path(tmp) / "runs" / config.run_name
             run_dir.mkdir(parents=True)
@@ -266,7 +266,7 @@ class HeartbeatTests(unittest.TestCase):
 
     def test_trainer_without_telemetry_heartbeats(self):
         """验证 Trainer 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, callbacks="")
             trainer = make_pure_trainer(config)
             trainer._heartbeat(3)

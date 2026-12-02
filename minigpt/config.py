@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
@@ -144,6 +145,9 @@ class Config:
 
     # web / deployment
     web_host: str = "127.0.0.1"
+    # Host/Origin 白名单（逗号分隔）。默认只允许回环地址；监听 0.0.0.0 时
+    # 会自动放行 IP 字面量，但域名必须显式列在这里（防 DNS rebinding）。
+    web_allow_hosts: str = ""
     web_port: int = 8000
     max_jobs: int = 1
 
@@ -204,6 +208,28 @@ class Config:
     def validate(self) -> None:
         """校验字段取值与组合约束，非法时抛 ValueError。"""
         self.resume = normalize_resume(self.resume)
+        # NaN / Inf 能绕过所有大小比较（nan <= 0 为 False），必须在比较前拒绝。
+        numeric_fields = (
+            "lr",
+            "min_lr",
+            "grad_clip",
+            "weight_decay",
+            "dropout",
+            "val_fraction",
+            "test_fraction",
+            "pretrain_mix_ratio",
+            "beta1",
+            "beta2",
+            "decay_fraction",
+            "temperature",
+            "top_p",
+            "min_delta",
+        )
+        nonfinite = [
+            name for name in numeric_fields if not math.isfinite(float(getattr(self, name)))
+        ]
+        if nonfinite:
+            raise ValueError(f"config fields must be finite numbers: {nonfinite}")
         if self.stage not in {"pretrain", "sft"}:
             raise ValueError(f"stage must be pretrain or sft, got {self.stage!r}")
         if self.backend_type not in {"torch", "pure"}:
@@ -376,6 +402,7 @@ PRESETS: dict[str, Config] = {
         backend_type="pure",
         device="cpu",
         dtype="float32",
+        dropout=0.0,
         n_layer=2,
         n_head=2,
         n_embd=32,
@@ -399,6 +426,7 @@ PRESETS: dict[str, Config] = {
         backend_type="pure",
         device="cpu",
         dtype="float32",
+        dropout=0.0,
         n_layer=2,
         n_head=2,
         n_embd=32,
@@ -422,6 +450,7 @@ PRESETS: dict[str, Config] = {
         backend_type="pure",
         device="cpu",
         dtype="float32",
+        dropout=0.0,
         n_layer=2,
         n_head=2,
         n_embd=32,

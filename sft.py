@@ -45,6 +45,19 @@ def _tokenizer_from(payload):
     return tokenizer_cls.from_state(payload["tokenizer_state"])
 
 
+def _resume_checkpoint(config) -> Path | None:
+    """续训时定位 run 目录里的最新检查点（纯/依赖 torch 两种后缀）。"""
+
+    if not resume_enabled(config.resume) or not config.run_name:
+        return None
+    run_dir = Path(config.runs_dir).expanduser() / config.run_name
+    for name in ("last.pt", "last.mgckpt"):
+        candidate = run_dir / name
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def _build_trainer(config, resume: bool | str):
     """装配 SFT Trainer：恢复模型结构与 tokenizer、准备数据源与优化器。
 
@@ -57,18 +70,25 @@ def _build_trainer(config, resume: bool | str):
         ValueError: 既没有 ``--init_from`` 也不是合法续训，或混入的预训练数据
         tokenizer 与 SFT 数据不一致。
     """
-    if not config.init_from and not resume_enabled(resume):
+    resumed_from = _resume_checkpoint(config)
+    if not config.init_from and resumed_from is None and not resume_enabled(resume):
         raise ValueError("SFT needs --init_from <pretrain checkpoint> (or --resume with --run_name)")
 
-    # 1) 读取初始化权重：pure 的 .mgckpt 与 torch 的 .pt 走不同加载器。
+    # 1) 确定模型/词表的来源。续训优先用 last：它自带完整的模型结构与
+    #    tokenizer，原始预训练 checkpoint 被移走/删除也能恢复。
     init_payload = None
-    if config.init_from:
+    init_source: Path | None = None
+    if resume_enabled(resume) and resumed_from is not None:
+        init_source = resumed_from
+    elif config.init_from:
+        init_source = Path(config.init_from)
+    if init_source is not None:
         from minigpt.pure.checkpoint import is_pure_checkpoint, load_pure_checkpoint
 
-        if is_pure_checkpoint(config.init_from):
-            init_payload = load_pure_checkpoint(config.init_from)
+        if is_pure_checkpoint(init_source):
+            init_payload = load_pure_checkpoint(init_source)
         else:
-            init_payload = load_checkpoint(config.init_from, map_location="cpu")
+            init_payload = load_checkpoint(init_source, map_location="cpu")
     if init_payload is not None:
         validate_checkpoint(init_payload)
     tokenizer = _tokenizer_from(init_payload) if init_payload is not None else None
@@ -79,6 +99,11 @@ def _build_trainer(config, resume: bool | str):
     if init_payload is not None and backend.name == "pure":
         from minigpt.pure.gpt import PureGPT, PureGPTConfig
 
+        if float(config.dropout) > 0:
+            # pure 引擎没有实现 dropout：显式拒绝，避免静默降级。
+            raise ValueError(
+                "the pure backend does not implement dropout; set dropout=0 or use the torch backend"
+            )
         model_config = PureGPTConfig.from_dict(init_payload["model_config"])
         model_config.dropout = config.dropout
         config.block_size = min(config.block_size, model_config.block_size)

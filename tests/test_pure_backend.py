@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import random
-import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,6 +18,7 @@ from minigpt.pure.checkpoint import (
 from minigpt.pure.gpt import PureGPT
 from minigpt.pure.inference import load_pure_bundle
 from minigpt.tokenization.char import CharTokenizer
+from tests._tmp import temp_dir
 
 
 def make_config(**overrides):
@@ -220,7 +220,7 @@ class PureBackendTests(unittest.TestCase):
             "created_at": "2026-01-01T00:00:00+00:00",
             "run_id": "unit-pure",
         }
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "best.mgckpt"
             save_pure_checkpoint(path, payload)
             self.assertTrue(is_pure_checkpoint(path))
@@ -269,7 +269,7 @@ class PureBackendTests(unittest.TestCase):
             "created_at": "2026-01-01T00:00:00+00:00",
             "run_id": "unit-sft",
         }
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "best.mgckpt"
             save_pure_checkpoint(path, payload)
             bundle = load_pure_bundle(path)

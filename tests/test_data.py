@@ -12,7 +12,6 @@ import random
 import re
 import subprocess
 import sys
-import tempfile
 import unittest
 import urllib.error
 from contextlib import redirect_stderr
@@ -25,6 +24,7 @@ if str(ROOT) not in sys.path:
 
 from minigpt.data import binary, download, formatters, sources
 from minigpt.tokenization import CharTokenizer
+from tests._tmp import temp_dir
 
 FIXTURE_TEXT = (
     "The quick brown fox jumps over the lazy dog. "
@@ -139,7 +139,7 @@ class BinaryTest(unittest.TestCase):
     """覆盖 BinaryTest 相关行为。"""
     def test_uint16_roundtrip_and_explicit_little_endian(self) -> None:
         """验证 `test_uint16_roundtrip_and_explicit_little_endian` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "tokens.bin"
             size = binary.write_uint16(path, [0, 1, 2, 255, 256, 65535])
             raw = path.read_bytes()
@@ -155,7 +155,7 @@ class BinaryTest(unittest.TestCase):
 
     def test_uint16_rejects_out_of_range(self) -> None:
         """验证 `test_uint16_rejects_out_of_range` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "bad.bin"
             with self.assertRaises(binary.Uint16FormatError):
                 binary.write_uint16(path, [70000])
@@ -164,7 +164,7 @@ class BinaryTest(unittest.TestCase):
 
     def test_read_rejects_odd_bytes(self) -> None:
         """验证 `test_read_rejects_odd_bytes` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "odd.bin"
             path.write_bytes(b"\x01\x02\x03")
             with self.assertRaises(binary.Uint16FormatError):
@@ -172,7 +172,7 @@ class BinaryTest(unittest.TestCase):
 
     def test_empty_file_is_valid(self) -> None:
         """验证 `test_empty_file_is_valid` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "empty.bin"
             binary.write_uint16(path, [])
             self.assertEqual(path.read_bytes(), b"")
@@ -183,7 +183,7 @@ class BinaryTest(unittest.TestCase):
         import hashlib
 
         data = "中文abc".encode("utf-8")
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "blob.bin"
             path.write_bytes(data)
             self.assertEqual(binary.sha256_file(path), hashlib.sha256(data).hexdigest())
@@ -191,7 +191,7 @@ class BinaryTest(unittest.TestCase):
 
     def test_json_helpers_roundtrip_and_atomic(self) -> None:
         """验证 `test_json_helpers_roundtrip_and_atomic` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "meta.json"
             payload = {"name": "中文", "nested": {"items": [1, 2, 3]}}
             binary.atomic_write_json(path, payload)
@@ -204,7 +204,7 @@ class BinaryTest(unittest.TestCase):
 
     def test_jsonl_helpers(self) -> None:
         """验证 `test_jsonl_helpers` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "x.jsonl"
             records = [{"q": "问题1", "a": "回答1"}, {"q": "q2", "a": "a2"}]
             binary.write_jsonl(path, records)
@@ -300,7 +300,7 @@ class DownloadTest(unittest.TestCase):
             return content
 
         fake = FakeUrlOpen(handler)
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             with mock.patch.object(download, "_urlopen", fake):
                 path = download.download_shakespeare(
                     tmp,
@@ -321,7 +321,7 @@ class DownloadTest(unittest.TestCase):
     def test_download_shakespeare_hash_mismatch_raises(self) -> None:
         """验证 `test_download_shakespeare_hash_mismatch_raises` 对应的行为约定。"""
         fake = FakeUrlOpen(lambda url: b"wrong bytes")
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             with mock.patch.object(download, "_urlopen", fake):
                 with self.assertRaises(download.DownloadError):
                     download.download_shakespeare(tmp, urls=["http://A/x"], expected_sha256="0" * 64, retries=1)
@@ -357,7 +357,7 @@ class DownloadTest(unittest.TestCase):
             raise urllib.error.URLError(f"unexpected url {url}")
 
         fake = FakeUrlOpen(handler)
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             with mock.patch.object(download, "_urlopen", fake):
                 result = download.download_zh_gutenberg(
                     tmp, book_ids=["111", "222"], retries=1, min_chars_per_book=20
@@ -381,8 +381,8 @@ class DownloadTest(unittest.TestCase):
 
     def test_truncated_book_cache_is_redownloaded(self) -> None:
         """验证 缓存 相关行为。"""
-        raw_dir = Path(tempfile.mkdtemp())
-        try:
+        with temp_dir() as tmp:
+            raw_dir = Path(tmp)
             # 缓存里放一个缺 END 标记的截断文件
             (raw_dir / "gutenberg_333.txt").write_text("截断内容，没有标记", encoding="utf-8")
             body = "这本书的正文完整。" * 20
@@ -395,16 +395,12 @@ class DownloadTest(unittest.TestCase):
                 stats = download.fetch_zh_book("333", raw_dir, retries=1, min_chars=20)
             self.assertIn("这本书的正文完整", stats["text"])
             self.assertTrue((raw_dir / "gutenberg_333.txt").read_text(encoding="utf-8").startswith("*** START"))
-        finally:
-            for item in raw_dir.iterdir():
-                item.unlink()
-            raw_dir.rmdir()
 
     def test_decode_text_and_load_local_text(self) -> None:
         """验证 `test_decode_text_and_load_local_text` 对应的行为约定。"""
         self.assertEqual(download.decode_text("中文".encode("gb18030")), "中文")
         self.assertEqual(download.decode_text("\ufeff中文".encode("utf-8")), "中文")
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "corpus.txt"
             path.write_bytes("第一行\r\n第二行\r\n".encode("utf-8"))
             self.assertEqual(download.load_local_text(path), "第一行\n第二行\n")
@@ -417,7 +413,7 @@ class DownloadTest(unittest.TestCase):
 
     def test_download_alpaca_cache_hit(self) -> None:
         """验证 缓存 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             cache = Path(tmp) / download.ALPACA_ZH_FILENAME
             records = [{"instruction": "问题", "input": "", "output": "回答"}]
             cache.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
@@ -525,7 +521,7 @@ class SourceTest(unittest.TestCase):
     """覆盖 SourceTest 相关行为。"""
     def test_pretrain_source_batches(self) -> None:
         """验证 预训练 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             tokenizer = make_pretrain_dir(Path(tmp))
             source = sources.PretrainSource(Path(tmp))
             try:
@@ -550,7 +546,7 @@ class SourceTest(unittest.TestCase):
 
     def test_pretrain_eval_batches_are_deterministic(self) -> None:
         """验证 预训练、评估 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             make_pretrain_dir(Path(tmp))
             source = sources.PretrainSource(Path(tmp))
             first = source.eval_batches("val", 2, 8, 3, seed=1234)
@@ -566,7 +562,7 @@ class SourceTest(unittest.TestCase):
 
     def test_pretrain_missing_files(self) -> None:
         """验证 预训练 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             with self.assertRaises(FileNotFoundError):
                 sources.PretrainSource(Path(tmp) / "nope")
             (Path(tmp) / "train.bin").write_bytes(b"")
@@ -575,7 +571,7 @@ class SourceTest(unittest.TestCase):
 
     def test_train_too_short_raises(self) -> None:
         """验证 训练 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             make_pretrain_dir(Path(tmp), text="abcdef", val_fraction=0.0, test_fraction=0.0)
             source = sources.PretrainSource(Path(tmp))
             with self.assertRaises(ValueError):
@@ -584,7 +580,7 @@ class SourceTest(unittest.TestCase):
     def test_sft_source_batches_and_alignment(self) -> None:
         """验证 SFT 相关行为。"""
         tokenizer = CharTokenizer.build(ASCII_HINT)
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             directory = make_sft_dir(Path(tmp))
             source = sources.SFTJsonlSource(directory, tokenizer=tokenizer, block_size=12)
             self.assertEqual(source.split_examples("train"), 8)
@@ -609,7 +605,7 @@ class SourceTest(unittest.TestCase):
 
     def test_sft_source_tokenizer_fallback(self) -> None:
         """验证 SFT、tokenizer 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             directory = make_sft_dir(Path(tmp))
             stderr = io.StringIO()
             with redirect_stderr(stderr):
@@ -621,7 +617,7 @@ class SourceTest(unittest.TestCase):
     def test_mixed_source_ratio_extremes_and_statistics(self) -> None:
         """验证 `test_mixed_source_ratio_extremes_and_statistics` 对应的行为约定。"""
         tokenizer = CharTokenizer.build(ASCII_HINT)
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             pretrain_dir = Path(tmp) / "pre"
             sft_dir = Path(tmp) / "sft"
             make_pretrain_dir(pretrain_dir)
@@ -708,7 +704,7 @@ class SourceTest(unittest.TestCase):
 
     def test_mixed_source_unifies_mismatched_tokenizers(self) -> None:
         """验证 `test_mixed_source_unifies_mismatched_tokenizers` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             pretrain_dir = Path(tmp) / "pre"
             sft_dir = Path(tmp) / "sft"
             make_pretrain_dir(pretrain_dir)
@@ -725,7 +721,7 @@ class SourceTest(unittest.TestCase):
 
     def test_load_tokenizer_helper(self) -> None:
         """验证 tokenizer 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             tokenizer = make_pretrain_dir(Path(tmp))
             loaded = sources.load_tokenizer(Path(tmp))
             self.assertEqual(loaded.state_dict(), tokenizer.state_dict())

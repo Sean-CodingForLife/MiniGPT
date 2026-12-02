@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import shutil
 import sys
-import tempfile
 import threading
 import time
 import unittest
@@ -21,6 +20,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from minigpt.training.job_manager import JobManager, JobStartError  # noqa: E402
+from tests._tmp import temp_dir
 
 PYTHON = sys.executable
 LONG_COMMAND = [PYTHON, "-u", "-c", "import time; print('up', flush=True); time.sleep(60)"]
@@ -31,7 +31,7 @@ class JobHardeningTests(unittest.TestCase):
 
     def setUp(self) -> None:
         # 独立临时 project_root，避免碰到仓库里真实的 runs/ 与状态文件。
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-jobhard-")
+        self._tmp = temp_dir(prefix="minigpt-jobhard-")
         self.project = Path(self._tmp.name) / "project"
         self.project.mkdir()
         self.runs_dir = self.project / "runs"

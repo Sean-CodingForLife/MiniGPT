@@ -1,13 +1,13 @@
 {"q": "What is the capital of Finland?", "a": "Helsinki", "group": "what is the capital of finland?", "category": "in_distribution", "source": "demo_eval_en"}
-{"q": "What is 17 + 31?", "a": "48", "group": "what is 17 + 31?", "category": "in_distribution", "source": "demo_eval_en"}
-{"q": "What is 55 - 11?", "a": "44", "group": "what is 55 - 11?", "category": "in_distribution", "source": "demo_eval_en"}
-{"q": "What is 4 times 3?", "a": "12", "group": "what is 4 times 3?", "category": "in_distribution", "source": "demo_eval_en"}
+{"q": "What is seventeen plus thirty-one?", "a": "forty-eight", "group": "what is seventeen plus thirty-one?", "category": "in_distribution", "source": "demo_eval_en"}
+{"q": "What is fifty-five minus eleven?", "a": "forty-four", "group": "what is fifty-five minus eleven?", "category": "in_distribution", "source": "demo_eval_en"}
+{"q": "What is four times three?", "a": "twelve", "group": "what is four times three?", "category": "in_distribution", "source": "demo_eval_en"}
 {"q": "What is the opposite of happy?", "a": "sad", "group": "what is the opposite of happy?", "category": "in_distribution", "source": "demo_eval_en"}
-{"q": "How many letters are in the word 'mountain'?", "a": "8", "group": "how many letters are in the word 'mountain'?", "category": "in_distribution", "source": "demo_eval_en"}
-{"q": "What time is it 4 hours after 7 o'clock?", "a": "11 o'clock", "group": "what time is it 4 hours after 7 o'clock?", "category": "in_distribution", "source": "demo_eval_en"}
+{"q": "How many letters are in the word 'mountain'?", "a": "eight", "group": "how many letters are in the word 'mountain'?", "category": "in_distribution", "source": "demo_eval_en"}
+{"q": "What time is it four hours after seven o'clock?", "a": "eleven o'clock", "group": "what time is it four hours after seven o'clock?", "category": "in_distribution", "source": "demo_eval_en"}
 {"q": "What is the capital of Sweden?", "a": "Stockholm", "group": "what is the capital of sweden?", "category": "in_distribution", "source": "demo_eval_en"}
-{"q": "What is 19 + 28?", "a": "47", "group": "what is 19 + 28?", "category": "in_distribution", "source": "demo_eval_en"}
-{"q": "What is 39 - 4?", "a": "35", "group": "what is 39 - 4?", "category": "in_distribution", "source": "demo_eval_en"}
+{"q": "What is nineteen plus twenty-eight?", "a": "forty-seven", "group": "what is nineteen plus twenty-eight?", "category": "in_distribution", "source": "demo_eval_en"}
+{"q": "What is thirty-nine minus four?", "a": "thirty-five", "group": "what is thirty-nine minus four?", "category": "in_distribution", "source": "demo_eval_en"}
 {"q": "?", "a": "That is not a complete question.", "group": "?", "category": "edge", "source": "demo_eval_en"}
 {"q": "!!!!!", "a": "That is not a complete question.", "group": "!!!!!", "category": "edge", "source": "demo_eval_en"}
 {"q": "What is the meaning of life?", "a": "There is no single answer.", "group": "what is the meaning of life?", "category": "edge", "source": "demo_eval_en"}

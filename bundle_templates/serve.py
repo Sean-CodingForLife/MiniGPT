@@ -14,8 +14,10 @@
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import sys
+import urllib.parse
 import warnings
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -32,6 +34,8 @@ for _stream in (sys.stdout, sys.stderr):
         pass
 
 ROOT = Path(__file__).resolve().parent
+# 不在包内写 __pycache__：字节码会让包完整性校验（拒绝未登记文件）失败。
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT))
 
 from minigpt.models.gpt import GPT, GPTConfig  # noqa: E402
@@ -55,6 +59,30 @@ MAX_BODY_BYTES = 1_000_000
 MAX_PROMPT_CHARS = 8_000
 MAX_NEW_TOKENS_CAP = 512
 SOCKET_TIMEOUT_S = 120.0
+
+# Host/Origin 白名单：默认只服务本机回环。监听通配地址时放行 IP 字面量，
+# 但域名必须通过 --allow-host 显式加白（DNS rebinding 靠的就是域名）。
+DEFAULT_ALLOWED_HOSTS = frozenset({"127.0.0.1", "localhost", "::1", "[::1]"})
+ALLOWED_HOSTS = set(DEFAULT_ALLOWED_HOSTS)
+ALLOW_ANY_IP_LITERAL = False
+
+
+def _derive_allowed_hosts(host: str, extra: list[str] | None = None) -> tuple[set[str], bool]:
+    """按监听地址与显式白名单推导允许的 Host 集合。"""
+    allowed = set(DEFAULT_ALLOWED_HOSTS)
+    for item in extra or []:
+        name = str(item).strip().lower()
+        if name:
+            allowed.add(name)
+    wildcard = False
+    name = str(host or "").strip().lower()
+    if name in {"0.0.0.0", "::", ""}:
+        wildcard = True
+    elif name:
+        allowed.add(name)
+        if ":" in name:
+            allowed.add(f"[{name}]")
+    return allowed, wildcard
 
 
 def generate(prompt: str, max_new_tokens: int, temperature: float, top_k: int, top_p: float) -> str:
@@ -84,17 +112,63 @@ class Handler(BaseHTTPRequestHandler):
         super().setup()
         self.connection.settimeout(SOCKET_TIMEOUT_S)
 
+    @staticmethod
+    def _host_name(value: str) -> str:
+        """从 Host/Origin 中提取主机名（去掉端口）。"""
+        value = value.strip().lower()
+        if value.startswith("["):
+            return value.split("]", 1)[0] + "]"
+        return value.rsplit(":", 1)[0] if ":" in value else value
+
+    @classmethod
+    def _host_allowed(cls, name: str) -> bool:
+        """Host/Origin 主机名是否在白名单内（或为允许的 IP 字面量）。"""
+        if name in ALLOWED_HOSTS:
+            return True
+        if not ALLOW_ANY_IP_LITERAL:
+            return False
+        literal = name[1:-1] if name.startswith("[") and name.endswith("]") else name
+        try:
+            ipaddress.ip_address(literal)
+        except ValueError:
+            return False
+        return True
+
+    def _guard(self, require_json: bool = False) -> bool:
+        """校验 Host/Origin 与（可选）Content-Type；不通过时已写响应并返回 True。"""
+        host = self._host_name(self.headers.get("Host", ""))
+        if not self._host_allowed(host):
+            self._json(403, {"error": "Host 不被允许（用 --allow-host 加白名单）"})
+            return True
+        origin = self.headers.get("Origin")
+        if origin:
+            parsed = urllib.parse.urlparse(origin)
+            if parsed.scheme not in {"http", "https"} or not self._host_allowed(
+                self._host_name(parsed.netloc)
+            ):
+                self._json(403, {"error": "跨源请求被拒绝"})
+                return True
+        if require_json:
+            content_type = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+            if content_type != "application/json":
+                self._json(415, {"error": "Content-Type 必须是 application/json"})
+                return True
+        return False
+
     def _json(self, status: int, payload: dict) -> None:
         """发送 JSON 响应（UTF-8、显式 Content-Length）。"""
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
 
     def do_GET(self):
         """健康检查与根路径说明；其它路径统一 404。"""
+        if self._guard():
+            return
         if self.path == "/health":
             self._json(200, {"status": "ok", "device": DEVICE, "stage": CONFIG.get("source", {}).get("stage")})
         elif self.path == "/":
@@ -103,7 +177,9 @@ class Handler(BaseHTTPRequestHandler):
             self._json(404, {"error": "not found"})
 
     def do_POST(self):
-        """生成接口：校验请求体大小、prompt 长度与采样参数后同步返回结果。"""
+        """生成接口：校验来源、请求体大小、prompt 长度与采样参数后同步返回结果。"""
+        if self._guard(require_json=True):
+            return
         if self.path != "/api/generate":
             self._json(404, {"error": "not found"})
             return
@@ -140,10 +216,20 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> int:
     """启动 HTTP 服务；Ctrl+C 退出并关闭监听套接字。"""
+    global ALLOWED_HOSTS, ALLOW_ANY_IP_LITERAL
     parser = argparse.ArgumentParser(description="Serve a MiniGPT Bundle v1")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument(
+        "--allow-host",
+        dest="allow_host",
+        action="append",
+        default=None,
+        metavar="HOST",
+        help="额外允许的 Host/Origin 主机名（域名访问/反向代理时使用，可重复）",
+    )
     args = parser.parse_args()
+    ALLOWED_HOSTS, ALLOW_ANY_IP_LITERAL = _derive_allowed_hosts(args.host, args.allow_host)
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"MiniGPT bundle: http://{args.host}:{server.server_address[1]}/  (device={DEVICE})", flush=True)
     try:

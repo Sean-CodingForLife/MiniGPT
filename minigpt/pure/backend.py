@@ -43,7 +43,16 @@ class PureBackend:
 
     # -- construction ---------------------------------------------------
     def build_model(self, model_config: Any, vocab_size: int) -> PureGPT:
-        """按扁平化配置构建纯 Python GPT，并注入后端随机种子。"""
+        """按扁平化配置构建纯 Python GPT，并注入后端随机种子。
+
+        pure 引擎没有实现 dropout：非零值会被显式拒绝，而不是静默忽略。
+        """
+        dropout = float(getattr(model_config, "dropout", 0.0) or 0.0)
+        if dropout > 0.0:
+            raise ValueError(
+                "the pure backend does not implement dropout; "
+                "set dropout=0 or use the torch backend"
+            )
         config = PureGPTConfig.from_flat_config(model_config, vocab_size)
         return PureGPT(config, seed=self.seed)
 
@@ -152,6 +161,9 @@ class PureBackend:
         top_k: int,
         top_p: float,
         eos_id: int | None,
+        repetition_penalty: float = 1.0,
+        no_repeat_ngram_size: int = 0,
+        stop_sequences: list[list[int]] | None = None,
     ) -> list[int]:
         """非流式生成，返回 prompt + 续写的 token id 列表。"""
         return model.generate(
@@ -162,6 +174,9 @@ class PureBackend:
             top_p=top_p,
             eos_id=eos_id,
             rng=self.rng,
+            repetition_penalty=repetition_penalty,
+            no_repeat_ngram_size=no_repeat_ngram_size,
+            stop_sequences=stop_sequences,
         )
 
     def generate_stream(
@@ -177,6 +192,9 @@ class PureBackend:
         trace_attention: bool = False,
         trace_sampling: bool = False,
         trace_candidates: int = 20,
+        repetition_penalty: float = 1.0,
+        no_repeat_ngram_size: int = 0,
+        stop_sequences: list[list[int]] | None = None,
     ):
         """逐 token 流式生成；trace_* 参数控制可视化所需的附加信息。"""
         return model.generate_stream(
@@ -191,6 +209,9 @@ class PureBackend:
             trace_attention=trace_attention,
             trace_sampling=trace_sampling,
             trace_candidates=trace_candidates,
+            repetition_penalty=repetition_penalty,
+            no_repeat_ngram_size=no_repeat_ngram_size,
+            stop_sequences=stop_sequences,
         )
 
     # -- 检查点格式 / 随机数状态（ModelBackend 协议） ----------------------

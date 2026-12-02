@@ -8,7 +8,6 @@ metrics 汇总（initial/final/best/steps/elapsed）、capability_boundary（阶
 from __future__ import annotations
 
 import json
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -21,6 +20,7 @@ from minigpt.bundle import export_bundle
 
 from tests.test_bundle import make_checkpoint
 from tests.test_trainer_failures import FakeSource, make_config, make_trainer
+from tests._tmp import temp_dir
 
 
 class FingerprintSource(FakeSource):
@@ -51,7 +51,7 @@ class TrainingReportV2Tests(unittest.TestCase):
 
     def test_report_has_new_sections(self) -> None:
         """验证 报告 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             trainer, report = self._train(tmp, source=FingerprintSource())
             for key in ("hyperparameters", "data_fingerprint", "metrics", "capability_boundary"):
                 self.assertIn(key, report, key)
@@ -80,7 +80,7 @@ class TrainingReportV2Tests(unittest.TestCase):
 
     def test_report_sft_boundary_and_empty_fingerprint(self) -> None:
         """验证 报告、SFT 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             _, report = self._train(tmp, stage="sft")
             self.assertIn("SFT", report["capability_boundary"])
             # FakeSource.metadata 没有 sha256 → 空 dict
@@ -88,7 +88,7 @@ class TrainingReportV2Tests(unittest.TestCase):
 
     def test_report_fingerprint_mixed_source(self) -> None:
         """验证 报告 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             source = FingerprintSource()
             source.metadata = {
                 "pretrain": {"splits": {"train": {"sha256": "d" * 64}}},
@@ -105,7 +105,7 @@ class ModelCardSummaryTests(unittest.TestCase):
     """覆盖 ModelCardSummaryTests 相关行为。"""
     def test_model_card_contains_training_summary(self) -> None:
         """验证 模型、训练、摘要 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             base = Path(tmp)
             run_dir = base / "run"
             run_dir.mkdir()
@@ -143,7 +143,7 @@ class ModelCardSummaryTests(unittest.TestCase):
 
     def test_model_card_without_report_still_exports(self) -> None:
         """验证 模型、报告 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             base = Path(tmp)
             checkpoint = make_checkpoint(base)
             bundle_dir = base / "bundle"

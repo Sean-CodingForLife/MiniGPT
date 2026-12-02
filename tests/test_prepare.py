@@ -6,7 +6,6 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -16,6 +15,7 @@ if str(ROOT) not in sys.path:
 
 from minigpt.data.binary import read_json, read_uint16, sha256_file
 from minigpt.tokenization import CharTokenizer
+from tests._tmp import temp_dir
 
 #: 前 90% 只含普通字符，后 10% 含 train 中不存在的稀有字符 -> val/test 有 unk。
 CORPUS = ("The quick brown fox jumps over the lazy dog. " * 200) + ("Ω≈ç√∫€£¥" * 100)
@@ -47,7 +47,7 @@ def _run_prepare(args: list[str], cwd: Path, env_extra: dict[str, str] | None = 
 class PrepareTest(unittest.TestCase):
     """覆盖 PrepareTest 相关行为。"""
     def setUp(self) -> None:
-        self._tmpdir = tempfile.TemporaryDirectory()
+        self._tmpdir = temp_dir()
         self.tmp = Path(self._tmpdir.name)
         self.corpus = self.tmp / "corpus.txt"
         self.corpus.write_text(CORPUS, encoding="utf-8", newline="\n")

@@ -18,11 +18,14 @@ import hashlib
 import json
 import os
 import shutil
+import tempfile
+import time
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from minigpt import resources
 from minigpt.pure.checkpoint import is_pure_checkpoint, load_pure_checkpoint
 from minigpt.pure.weights import load_weights, save_weights
 from minigpt.tokenization.char import CharTokenizer
@@ -102,6 +105,22 @@ def _dangerous_output_dirs() -> set[Path]:
     return dirs
 
 
+#: 项目内承担“源数据/源产物”职责的子目录：导出不得写进去，也不得作为替换目标。
+PROTECTED_OUTPUT_SUBDIRS = (
+    "runs",
+    "data",
+    "configs",
+    "projects",
+    "tests",
+    "web",
+    "minigpt",
+    "bundle_templates",
+    "scripts",
+    ".git",
+    ".venv",
+)
+
+
 def _reject_dangerous_output(output: Path) -> None:
     """拒绝把导出目标设成文件系统根、用户主目录或项目根的上层目录。
 
@@ -119,17 +138,77 @@ def _reject_dangerous_output(output: Path) -> None:
             raise ValueError(f"refusing to export over an ancestor of {protected}: {output}")
 
 
+def _reject_protected_output(output: Path, checkpoint_path: Path) -> None:
+    """拒绝把导出目标设成源数据/源产物目录（或其子目录）。
+
+    即使导出已改成「先构建后替换」，替换 `runs/<id>/` 也会直接删掉 checkpoint；
+    因此这类目标必须在任何写入之前就拒绝。
+    """
+
+    for name in PROTECTED_OUTPUT_SUBDIRS:
+        protected = (ROOT / name).resolve()
+        if output == protected or output.is_relative_to(protected):
+            raise ValueError(
+                f"refusing to export into the project's {name}/ directory: {output}"
+            )
+    if checkpoint_path == output or checkpoint_path.is_relative_to(output):
+        raise ValueError(
+            f"refusing to export over the checkpoint's own directory: {output}"
+        )
+
+
+def _replace_path(src: Path, dst: Path) -> None:
+    """Windows 上目录/文件可能被扫描或索引短暂占用，重试后再失败。"""
+    for attempt in range(5):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if attempt == 4:
+                raise
+            time.sleep(0.05 * (attempt + 1))
+
+
+def _replace_directory(staging: Path, target: Path) -> None:
+    """用已构建好的 `staging` 目录原子替换 `target`（已存在时先备份再删）。"""
+
+    backup: Path | None = None
+    if target.exists():
+        backup = target.with_name(f".{target.name}.old-{os.getpid()}-{os.urandom(3).hex()}")
+        _replace_path(target, backup)
+    try:
+        _replace_path(staging, target)
+    except OSError:
+        # 替换失败：把旧产物原位恢复，绝不留下「新旧都没了」的状态。
+        if backup is not None and backup.exists() and not target.exists():
+            _replace_path(backup, target)
+        raise
+    if backup is not None:
+        try:
+            shutil.rmtree(backup)
+        except OSError as error:  # 旧目录里可能还有未释放的句柄
+            print(f"[export] warning: could not remove backup {backup}: {error}")
+
+
 def _write_json(path: Path, data: Any) -> None:
     """按统一风格写 JSON（中文不转义、缩进 2、键排序、末尾换行）。"""
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def _evaluation_for(run_dir: Path) -> dict[str, Any]:
-    """从 run 目录里挑选一份评估结果，抽取关键指标写进模型卡。
+def _evaluation_for(run_dir: Path, checkpoint_path: Path | None = None) -> dict[str, Any]:
+    """从 run 目录里挑选一份与本 checkpoint 对应的评估结果，抽取关键指标。
 
     查找顺序：``eval_test/`` > ``eval_val/`` > run 根目录；文件损坏时跳过。
-    只保留与读者相关的少量字段，避免把整份 report 塞进 README。
+    同一 run 里可能有多份评估（best.pt 与 last.pt 各一份），因此必须核对
+    报告里的 ``checkpoint_sha256``（旧报告回退为文件名比对），否则模型卡会
+    引用到另一个 checkpoint 的指标。
     """
+    wanted_sha = None
+    if checkpoint_path is not None and checkpoint_path.is_file():
+        try:
+            wanted_sha = _sha256(checkpoint_path)
+        except OSError:
+            wanted_sha = None
     for name in ("eval_test/evaluation.json", "eval_val/evaluation.json", "evaluation.json"):
         path = run_dir / name
         if path.is_file():
@@ -137,8 +216,20 @@ def _evaluation_for(run_dir: Path) -> dict[str, Any]:
                 data = json.loads(path.read_text(encoding="utf-8"))
             except Exception:
                 continue
+            if not isinstance(data, dict):
+                continue
+            report_sha = data.get("checkpoint_sha256")
+            if wanted_sha is not None:
+                if report_sha:
+                    if str(report_sha) != wanted_sha:
+                        continue
+                elif checkpoint_path is not None:
+                    # 旧报告没有哈希：只能用文件名兜底，不愿冒险就跳过。
+                    reported = Path(str(data.get("checkpoint") or "")).name
+                    if not reported or reported != checkpoint_path.name:
+                        continue
             result: dict[str, Any] = {}
-            for key in ("loss", "answer_loss", "perplexity", "bpc"):
+            for key in ("loss", "answer_loss", "perplexity", "bpc", "split", "checkpoint_file", "checkpoint_sha256"):
                 if key in data:
                     result[key] = data[key]
             if isinstance(data.get("metrics"), dict):
@@ -418,19 +509,24 @@ def export_bundle(
     create_zip: bool = True,
     force: bool = False,
 ) -> dict[str, Any]:
-    """Export a training checkpoint to a portable bundle directory (+ zip)."""
+    """Export a training checkpoint to a portable bundle directory (+ zip).
+
+    导出分两段：先在目标旁边构建临时目录，全部写完并通过自校验后，才用它
+    原子替换旧产物。checkpoint 损坏、缺 torch、模型不支持等失败都发生在旧
+    Bundle 被触碰之前。
+    """
 
     checkpoint_path = Path(checkpoint).expanduser().resolve()
-    output = Path(output_dir).expanduser().resolve()
+    final_output = Path(output_dir).expanduser().resolve()
     # Guard FIRST: never delete anything before the destination is proven safe.
-    _reject_dangerous_output(output)
+    _reject_dangerous_output(final_output)
+    _reject_protected_output(final_output, checkpoint_path)
     if not checkpoint_path.is_file():
         raise FileNotFoundError(f"checkpoint not found: {checkpoint_path}")
-    if output.exists():
-        if not force:
-            raise FileExistsError(f"output already exists: {output} (use --force)")
-        shutil.rmtree(output)
+    if final_output.exists() and not force:
+        raise FileExistsError(f"output already exists: {final_output} (use --force)")
 
+    # 先完整加载并校验 checkpoint：这一步的失败不得影响已有产物。
     payload, from_pure = _load_export_payload(checkpoint_path)
     validate_checkpoint(payload)
     try:
@@ -447,10 +543,44 @@ def export_bundle(
             "cannot export a bias=True or tie_weights=False model: the pure engine "
             "does not support these; export a default (bias=False, tied) checkpoint"
         )
+    final_output.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(
+        tempfile.mkdtemp(prefix=f".{final_output.name}.export-", dir=str(final_output.parent))
+    )
+    try:
+        result = _export_into(
+            staging,
+            final_output=final_output,
+            checkpoint_path=checkpoint_path,
+            payload=payload,
+            from_pure=from_pure,
+            torch=torch,
+            model_config=model_config,
+            create_zip=create_zip,
+        )
+    finally:
+        # 构建失败时清掉半成品；成功时 staging 已被 rename，不存在。
+        if staging.exists():
+            shutil.rmtree(staging, ignore_errors=True)
+    return result
+
+
+def _export_into(
+    output: Path,
+    *,
+    final_output: Path,
+    checkpoint_path: Path,
+    payload: dict[str, Any],
+    from_pure: bool,
+    torch: Any,
+    model_config: dict[str, Any],
+    create_zip: bool,
+) -> dict[str, Any]:
+    """把完整 Bundle 写入 `output`（临时目录），构建 zip 并提交为最终产物。"""
     tokenizer_state = payload["tokenizer_state"]
     stage = str(payload.get("stage", "pretrain"))
     run_id = str(payload.get("run_id") or checkpoint_path.parent.name)
-    name = output.name
+    name = final_output.name
     parameter_count = _count_parameters(payload["model"], model_config)
     config = {
         "format": BUNDLE_FORMAT,
@@ -481,7 +611,7 @@ def export_bundle(
             "torch_version": torch.__version__ if torch is not None else None,
         },
         "data": _data_summary(payload.get("data_meta") or {}),
-        "evaluation": _evaluation_for(checkpoint_path.parent),
+        "evaluation": _evaluation_for(checkpoint_path.parent, checkpoint_path),
         "limitations": [
             "Character-level demo model; not a general assistant.",
             "SFT output may be empty or semantically wrong.",
@@ -493,7 +623,6 @@ def export_bundle(
     if training_summary:
         config["training_summary"] = training_summary
 
-    output.mkdir(parents=True, exist_ok=False)
     _write_json(output / "config.json", config)
     _write_json(output / "tokenizer.json", tokenizer_state)
     _write_json(
@@ -545,11 +674,15 @@ def export_bundle(
         target = output / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
+    templates_dir = resources.bundle_templates_dir()
     for template in TEMPLATES:
-        shutil.copy2(ROOT / "bundle_templates" / template, output / template)
-    shutil.copy2(ROOT / "requirements.txt", output / "requirements.txt")
-    if (ROOT / "LICENSE").is_file():
-        shutil.copy2(ROOT / "LICENSE", output / "LICENSE")
+        shutil.copy2(templates_dir / template, output / template)
+    requirements = resources.requirements_file()
+    if requirements is not None:
+        shutil.copy2(requirements, output / "requirements.txt")
+    license_path = resources.license_file()
+    if license_path is not None:
+        shutil.copy2(license_path, output / "LICENSE")
     (output / "README.md").write_text(_readme_text(name, config), encoding="utf-8")
     (output / "MODEL_CARD.md").write_text(_model_card_text(name, config), encoding="utf-8")
 
@@ -573,19 +706,29 @@ def export_bundle(
 
     zip_path = None
     if create_zip:
-        zip_path = output.parent / f"{output.name}.zip"
-        if zip_path.exists():
-            zip_path.unlink()
-        with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-            for path in sorted(output.rglob("*")):
-                if "__pycache__" in path.parts or path.suffix == ".pyc":
-                    continue
-                if path.is_file():
-                    relative = str(path.relative_to(output)).replace(os.sep, "/")
-                    archive.write(path, arcname=f"{output.name}/{relative}")
+        final_zip = final_output.parent / f"{final_output.name}.zip"
+        staging_zip = final_output.parent / (
+            f".{final_output.name}.zip-{os.getpid()}-{os.urandom(3).hex()}.tmp"
+        )
+        try:
+            with zipfile.ZipFile(staging_zip, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+                for path in sorted(output.rglob("*")):
+                    if "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"}:
+                        continue
+                    if path.is_file():
+                        relative = str(path.relative_to(output)).replace(os.sep, "/")
+                        archive.write(path, arcname=f"{final_output.name}/{relative}")
+            _replace_directory(output, final_output)
+            _replace_path(staging_zip, final_zip)
+            zip_path = final_zip
+        finally:
+            if staging_zip.exists():
+                staging_zip.unlink(missing_ok=True)
+    else:
+        _replace_directory(output, final_output)
 
     return {
-        "bundle": str(output),
+        "bundle": str(final_output),
         "zip": str(zip_path) if zip_path else None,
         "manifest": manifest,
         "config": config,
@@ -610,6 +753,10 @@ def verify_bundle(bundle_dir: str | Path) -> dict[str, Any]:
         raise ValueError(f"unsupported bundle format: {manifest.get('format')!r}")
     errors = []
     for relative, info in manifest.get("files", {}).items():
+        pure_relative = Path(str(relative))
+        if pure_relative.is_absolute() or ".." in pure_relative.parts:
+            errors.append(f"illegal manifest path: {relative}")
+            continue
         path = directory / relative
         if not path.is_file():
             errors.append(f"missing: {relative}")
@@ -621,12 +768,17 @@ def verify_bundle(bundle_dir: str | Path) -> dict[str, Any]:
     # Reject files that are not registered in the manifest. run.py inserts the
     # bundle root at sys.path[0], so an unregistered shadow module (e.g. a
     # planted torch.py) would otherwise pass verification and get imported.
+    # Bytecode is rejected unconditionally: a `.pyc` executes without any source
+    # file and would bypass a manifest that only lists `.py` sources.
     registered = set(manifest.get("files", {}))
     for path in sorted(directory.rglob("*")):
         if not path.is_file():
             continue
         relative = str(path.relative_to(directory)).replace(os.sep, "/")
-        if relative == "MANIFEST.json" or "__pycache__" in path.parts or path.suffix == ".pyc":
+        if relative == "MANIFEST.json":
+            continue
+        if "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"}:
+            errors.append(f"bytecode file not allowed in a bundle: {relative}")
             continue
         if relative not in registered:
             errors.append(f"unregistered file: {relative}")

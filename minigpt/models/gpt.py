@@ -805,10 +805,12 @@ class GPT(nn.Module):
 
             history.append(next_id)
             # 停止序列只比较历史尾部：一旦尾部等于某个停止序列即结束，
-            # 并标记该 token 不属于最终输出（generate 会跳过它）。
-            stopped_by_sequence = any(
-                len(history) >= len(s) and history[-len(s) :] == s for s in stops
+            # 并标记该 token 不属于最终输出（generate 会回退整段前缀）。
+            matched = next(
+                (stop for stop in stops if len(history) >= len(stop) and history[-len(stop) :] == stop),
+                None,
             )
+            stopped_by_sequence = matched is not None
             finished = (eos_id is not None and next_id == eos_id) or stopped_by_sequence
             item: dict[str, Any] = {
                 "step": step,
@@ -819,6 +821,7 @@ class GPT(nn.Module):
             }
             if stopped_by_sequence:
                 item["stop_sequence"] = True
+                item["stop_sequence_ids"] = list(matched or [])
             if trace_top_k and trace_top_k > 0:
                 # 以生效分布（final_probs）取 top-k，而不是原始 logits，
                 # 这样展示的是真实可抽样集合。
@@ -868,6 +871,7 @@ class GPT(nn.Module):
         """
         # Empty-prompt guard lives in generate_stream (single source of truth).
         out = list(prompt_ids)
+        prompt_len = len(out)
         for item in self.generate_stream(
             prompt_ids,
             max_new_tokens=max_new_tokens,
@@ -881,7 +885,12 @@ class GPT(nn.Module):
             stop_sequences=stop_sequences,
         ):
             if item["finished"]:
-                # 停止序列命中的 token 不属于输出；EOS 同样不追加。
+                stop = item.get("stop_sequence_ids") or []
+                # 停止序列命中的最后一个 token 不追加；前面已经输出的前缀也要
+                # 一并回退，否则多 token 停止序列会把片段泄漏到结果里。
+                trim = min(max(len(stop) - 1, 0), len(out) - prompt_len)
+                if trim > 0:
+                    del out[-trim:]
                 break
             out.append(item["token_id"])
         return out

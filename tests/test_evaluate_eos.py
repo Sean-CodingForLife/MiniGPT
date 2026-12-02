@@ -17,7 +17,6 @@ import contextlib
 import io
 import json
 import sys
-import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -28,6 +27,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import evaluate  # noqa: E402
+from tests._tmp import temp_dir
 
 EOS = 1  # CharTokenizer 规范：<eos>=1
 FILLER = ord("a")
@@ -50,9 +50,11 @@ class FakeBackend:
 
 
 class FakeSource:
-    """覆盖 FakeSource 相关行为。"""
+    """最小数据源替身：自身解析出的 tokenizer 与 fake bundle 一致。"""
+
     def __init__(self, data_dir, tokenizer=None, block_size=128):
-        self.tokenizer = tokenizer
+        # 真实实现会在未注入时自行解析数据目录的 tokenizer；这里给出等价状态。
+        self.tokenizer = tokenizer or types.SimpleNamespace(state_dict=lambda: {"fake": True})
 
     def eval_batches(self, **kwargs):
         return [{"x": [[3] * 8], "y": [[3] * 8]}]
@@ -85,7 +87,7 @@ def make_bundle():
 class EvaluateEosTests(unittest.TestCase):
     """覆盖 EvaluateEosTests 相关行为。"""
     def setUp(self) -> None:
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-eos-")
+        self._tmp = temp_dir(prefix="minigpt-eos-")
         self.root = Path(self._tmp.name)
         self.data_dir = self.root / "data"
         self.data_dir.mkdir()

@@ -5,7 +5,6 @@ from __future__ import annotations
 import http.client
 import json
 import sys
-import tempfile
 import threading
 import time
 import unittest
@@ -25,6 +24,7 @@ from minigpt.models.gpt import GPT, GPTConfig  # noqa: E402
 from minigpt.tokenization.char import CharTokenizer  # noqa: E402
 from minigpt.web.server import ApiError, DashboardApp, create_server  # noqa: E402
 from visualize import iter_trace  # noqa: E402
+from tests._tmp import temp_dir
 
 # 假推理 worker：输出 3 个 step + done，每行 flush；用于测试 chunked 转发。
 STREAM_WORKER = (
@@ -169,7 +169,7 @@ class SamplingTraceTests(unittest.TestCase):
 class BuildRequestTests(unittest.TestCase):
     """覆盖 BuildRequestTests 相关行为。"""
     def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = temp_dir()
         root = Path(self.tmp.name)
         (root / "runs" / "demo").mkdir(parents=True)
         (root / "runs" / "demo" / "best.pt").write_bytes(b"fake")
@@ -213,7 +213,7 @@ class BuildRequestTests(unittest.TestCase):
 class StreamEndpointTests(unittest.TestCase):
     """覆盖 StreamEndpointTests 相关行为。"""
     def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = temp_dir()
         root = Path(self.tmp.name)
         (root / "runs" / "demo").mkdir(parents=True)
         (root / "runs" / "demo" / "best.pt").write_bytes(b"fake")

@@ -15,7 +15,6 @@ import contextlib
 import io
 import json
 import math
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -31,6 +30,7 @@ from minigpt.pure.backend import PureBackend
 from minigpt.training.trainer import Trainer, check_mini_run
 
 from tests.test_trainer_failures import FakeSource, make_config, make_trainer
+from tests._tmp import temp_dir
 
 
 def read_status(trainer) -> dict:
@@ -89,7 +89,7 @@ class F11EarlyStopStatusStepTests(unittest.TestCase):
     """覆盖 F11EarlyStopStatusStepTests 相关行为。"""
     def test_status_step_equals_completed_steps_on_early_stop(self) -> None:
         """验证 状态文件、早停、停止 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, max_steps=10, eval_interval=1, patience=2, min_delta=0.0, callbacks="")
             trainer = make_trainer(config)
             losses = iter([2.0, 2.5, 2.6, 2.7, 2.8])
@@ -105,7 +105,7 @@ class F12EvalNonFiniteTests(unittest.TestCase):
     """覆盖 F12EvalNonFiniteTests 相关行为。"""
     def test_partial_nonfinite_eval_warns_and_emits_event(self) -> None:
         """验证 评估、事件 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp)
             trainer = make_trainer(config)
             results = [
@@ -126,7 +126,7 @@ class F12EvalNonFiniteTests(unittest.TestCase):
 
     def test_all_nonfinite_eval_still_raises(self) -> None:
         """验证 评估 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp)
             trainer = make_trainer(config)
             with mock.patch.object(
@@ -141,7 +141,7 @@ class F13ResumeMetadataTests(unittest.TestCase):
     """覆盖 F13ResumeMetadataTests 相关行为。"""
     def test_corrupt_checkpoint_resume_keeps_original_metadata(self) -> None:
         """验证 checkpoint、断点续训 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, max_steps=1)
             trainer = make_trainer(config)
             trainer.train()
@@ -161,7 +161,7 @@ class F14EarlyStopResumeConfigTests(unittest.TestCase):
     """覆盖 F14EarlyStopResumeConfigTests 相关行为。"""
     def test_resume_training_uses_new_patience(self) -> None:
         """验证 断点续训、训练、耐心值 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, max_steps=2, eval_interval=1, patience=1, min_delta=0.0)
             trainer = make_trainer(config)
             losses = iter([3.5, 2.0, 2.5])
@@ -185,7 +185,7 @@ class F15StatusSingleWriterTests(unittest.TestCase):
     """覆盖 F15StatusSingleWriterTests 相关行为。"""
     def test_status_fields_survive_full_training(self) -> None:
         """验证 状态文件、训练 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp)
             trainer = make_trainer(config)
             initial = read_status(trainer)
@@ -203,7 +203,7 @@ class F15StatusSingleWriterTests(unittest.TestCase):
 
     def test_status_complete_without_telemetry(self) -> None:
         """验证 状态文件 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, callbacks="")
             trainer = make_trainer(config)
             trainer.train()
@@ -240,7 +240,7 @@ class F16TailMeanGateTests(unittest.TestCase):
 
     def test_noisy_last_batch_still_passes_gate(self) -> None:
         """验证 `test_noisy_last_batch_still_passes_gate` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             trainer, fake_train_step = self._noisy_trainer(tmp)
             with mock.patch.object(trainer, "evaluate", return_value=3.5):
                 with mock.patch.object(trainer.backend, "train_step", side_effect=fake_train_step):
@@ -252,7 +252,7 @@ class F16TailMeanGateTests(unittest.TestCase):
 
     def test_training_report_notes_tail_mean_semantics(self) -> None:
         """验证 训练、报告 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             trainer, fake_train_step = self._noisy_trainer(tmp)
             with mock.patch.object(trainer, "evaluate", return_value=3.5):
                 with mock.patch.object(trainer.backend, "train_step", side_effect=fake_train_step):
@@ -268,7 +268,7 @@ class F17TokenWeightedAccumTests(unittest.TestCase):
     @unittest.skipIf(torch is None, "torch not installed")
     def test_micro_batch_loss_scales_are_token_weighted(self) -> None:
         """验证 loss、token 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, grad_accum_steps=2, max_steps=1, eval_interval=100, save_interval=100)
             trainer = make_trainer(config)
             trainer.data_source = UnequalTokenSource()
@@ -288,7 +288,7 @@ class F17TokenWeightedAccumTests(unittest.TestCase):
     @unittest.skipIf(torch is None, "torch not installed")
     def test_torch_gradients_equal_global_token_weighted_mean(self) -> None:
         """验证 token 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, grad_accum_steps=2, max_steps=1, eval_interval=100, save_interval=100)
             trainer = make_trainer(config)
             source = UnequalTokenSource()
@@ -327,7 +327,7 @@ class F17TokenWeightedAccumTests(unittest.TestCase):
 
     def test_pure_gradients_equal_global_token_weighted_mean(self) -> None:
         """验证 纯后端、token 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(
                 tmp, backend_type="pure", grad_accum_steps=2, max_steps=1,
                 eval_interval=100, save_interval=100, n_embd=16,
@@ -366,7 +366,7 @@ class F17TokenWeightedAccumTests(unittest.TestCase):
     @unittest.skipIf(torch is None, "torch not installed")
     def test_zero_token_window_raises_before_backward(self) -> None:
         """验证 token 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, grad_accum_steps=2, max_steps=1)
             trainer = make_trainer(config)
             trainer.data_source = ZeroTokenSource()

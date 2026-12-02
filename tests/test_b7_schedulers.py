@@ -9,7 +9,6 @@ from __future__ import annotations
 import contextlib
 import io
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -20,6 +19,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from minigpt.config import Config, parse_config  # noqa: E402
 from minigpt.training.trainer import cosine_lr, linear_lr, lr_for_step, wsd_lr  # noqa: E402
 from tests.test_trainer_failures import make_config, make_trainer, torch  # noqa: E402
+from tests._tmp import temp_dir
 
 LR = 1e-3
 MIN_LR = 1e-4
@@ -128,7 +128,7 @@ class TrainerUsesConfiguredScheduleTests(unittest.TestCase):
     """覆盖 TrainerUsesConfiguredScheduleTests 相关行为。"""
     def test_trainer_wsd_keeps_lr_constant_in_stable_phase(self) -> None:
         """验证 Trainer 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(
                 tmp,
                 max_steps=11,
@@ -165,7 +165,7 @@ class TrainerUsesConfiguredScheduleTests(unittest.TestCase):
 
     def test_trainer_linear_matches_formula(self) -> None:
         """验证 Trainer 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(
                 tmp,
                 max_steps=3,

@@ -12,7 +12,6 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -22,6 +21,9 @@ if str(ROOT) not in sys.path:
 
 from minigpt.data.binary import read_json, read_jsonl, sha256_file
 from minigpt.data.formatters import SFT_FORMAT_TEMPLATE, normalize_group
+from minigpt.data.sources import SFTJsonlSource
+from minigpt.tokenization.char import CharTokenizer
+from tests._tmp import temp_dir
 
 DATA_DIR = ROOT / "data"
 
@@ -86,9 +88,23 @@ class DemoDataTest(unittest.TestCase):
             if record["category"] == "in_distribution":
                 self.assertNotIn(record["q"], sft_questions)
 
+    @unittest.skipUnless((DATA_DIR / "shakespeare_en" / "tokenizer.json").is_file(), "需要 prepare.py 生成 tokenizer")
+    def test_english_demo_sft_is_fully_covered_by_pretrain_tokenizer(self) -> None:
+        """英文 SFT 数据不应再包含 +/数字等未登录字符（数学题已改写为单词）。"""
+        from minigpt.tokenization.char import CharTokenizer
+
+        tokenizer = CharTokenizer.load(DATA_DIR / "shakespeare_en")
+        records = read_jsonl(DATA_DIR / "demo_sft_en.jsonl")
+        text = "".join(f"{record['q']}{record['a']}" for record in records)
+        ids = tokenizer.encode(text)
+        unk_rate = ids.count(tokenizer.unk_id) / max(1, len(ids))
+        self.assertLess(unk_rate, 0.001, f"英文 SFT unk_rate={unk_rate:.4%}")
+        self.assertNotIn("+", text)
+        self.assertNotIn("What is 3", text)
+
     def test_build_script_is_deterministic_and_matches_committed(self) -> None:
         """验证 构建 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             out_dir = Path(tmp) / "demo"
             result = _run_script(
                 ROOT / "scripts" / "build_demo_data.py",
@@ -114,7 +130,7 @@ class DemoDataTest(unittest.TestCase):
 class SftPrepareTest(unittest.TestCase):
     """覆盖 SftPrepareTest 相关行为。"""
     def setUp(self) -> None:
-        self._tmpdir = tempfile.TemporaryDirectory()
+        self._tmpdir = temp_dir()
         self.tmp = Path(self._tmpdir.name)
         self.raw = self.tmp / "raw"
         self.out = self.tmp / "out"
@@ -298,6 +314,38 @@ class SftPrepareTest(unittest.TestCase):
             tokenizer_info["coverage"], 1.0 - tokenizer_info["unk_rate"], places=9
         )
         self.assertGreater(tokenizer_info["vocab_size"], 3)
+        # 数据目录必须自包含：tokenizer.json 被复制进来，移动项目后评估不再依赖原路径。
+        copied = out / "tokenizer.json"
+        self.assertTrue(copied.is_file())
+        self.assertEqual(tokenizer_info["tokenizer_file"], "tokenizer.json")
+        self.assertEqual(tokenizer_info["tokenizer_sha256"], sha256_file(copied))
+
+    def test_moved_project_tokenizer_fallback(self) -> None:
+        """sft_meta 记录旧机器绝对路径时，按同名兄弟目录找回 tokenizer。"""
+        data_dir = self.tmp / "data" / "sft_moved"
+        data_dir.mkdir(parents=True)
+        tokenizer_dir = self.tmp / "data" / "old_tokenizer"
+        tokenizer = CharTokenizer.build("abc Q: A: ")
+        tokenizer.save(tokenizer_dir)
+        for split in ("train", "val", "test"):
+            (data_dir / f"{split}.jsonl").write_text(
+                json.dumps({"q": "abc", "a": "abc"}, ensure_ascii=False) + chr(10),
+                encoding="utf-8",
+            )
+        (data_dir / "sft_meta.json").write_text(
+            json.dumps(
+                {
+                    "tokenizer": {
+                        "tokenizer_dir": str(self.tmp / "missing" / "old_tokenizer"),
+                        "vocab_size": tokenizer.vocab_size,
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+        source = SFTJsonlSource(data_dir)
+        self.assertEqual(source.tokenizer.vocab_size, tokenizer.vocab_size)
+        self.assertEqual(source.tokenizer.state_dict(), tokenizer.state_dict())
 
     def test_alpaca_zh_uses_cache_and_samples_deterministically(self) -> None:
         """验证 缓存 相关行为。"""

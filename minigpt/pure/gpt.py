@@ -294,20 +294,44 @@ class PureGPT:
         top_p: float = 1.0,
         eos_id: int | None = None,
         rng: random.Random | None = None,
+        repetition_penalty: float = 1.0,
+        no_repeat_ngram_size: int = 0,
+        stop_sequences: Sequence[Sequence[int]] | None = None,
     ) -> list[int]:
-        """贪心 / top-k / top-p 采样，规则与 torch 后端保持一致。"""
+        """贪心 / top-k / top-p 采样，规则与 torch 后端保持一致。
+
+        采样控制参数（重复惩罚 / n-gram 封禁 / 停止序列）与
+        :class:`minigpt.models.gpt.GPT` 同语义；停止序列命中时整段回退，
+        不把已输出的前缀留在结果里。
+        """
 
         if rng is None:
             rng = random
         if not prompt_ids:
             raise ValueError("prompt must not be empty")
         output = [int(token) for token in prompt_ids]
-        for _ in range(max_new_tokens):
-            logits = self._last_logits(output[-self.config.block_size :])
-            token_id, _probs = _next_token(logits, temperature, top_k, top_p, rng)
-            if eos_id is not None and token_id == eos_id:
-                break  # 与 torch 一致：遇到 EOS 终止，且不把 EOS 追加进结果
-            output.append(token_id)
+        prompt_len = len(output)
+        for item in self.generate_stream(
+            prompt_ids,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature,
+            top_k=top_k,
+            top_p=top_p,
+            eos_id=eos_id,
+            rng=rng,
+            repetition_penalty=repetition_penalty,
+            no_repeat_ngram_size=no_repeat_ngram_size,
+            stop_sequences=stop_sequences,
+        ):
+            if item["finished"]:
+                stop = item.get("stop_sequence_ids") or []
+                # 停止序列的最后一个 token 本来就没追加；前面的前缀已输出，
+                # 需要一并回退（只回退本次生成的部分，不能动 prompt）。
+                trim = min(max(len(stop) - 1, 0), len(output) - prompt_len)
+                if trim > 0:
+                    del output[-trim:]
+                break
+            output.append(int(item["token_id"]))
         return output
 
     def generate_stream(
@@ -323,6 +347,9 @@ class PureGPT:
         trace_attention: bool = False,
         trace_sampling: bool = False,
         trace_candidates: int = 20,
+        repetition_penalty: float = 1.0,
+        no_repeat_ngram_size: int = 0,
+        stop_sequences: Sequence[Sequence[int]] | None = None,
     ):
         """逐 token 产出字典（step/prob/topk/finished）。
 
@@ -337,6 +364,7 @@ class PureGPT:
             rng = random
         from minigpt import sampling as _sampling
 
+        stops = [list(sequence) for sequence in (stop_sequences or []) if sequence]
         context = [int(token) for token in prompt_ids]
         for step in range(1, int(max_new_tokens) + 1):
             window = context[-self.config.block_size :]
@@ -353,14 +381,16 @@ class PureGPT:
             else:
                 logits = self._last_logits(window)
             sampling_trace: dict[str, Any] | None = None
+            controls = (context, repetition_penalty, no_repeat_ngram_size)
             if trace_sampling:
+                logits = _apply_generation_controls(logits, *controls)
                 draw = None if temperature <= 0 else rng.random()
                 token_id, probs, sampling_trace = _sampling.sample_with_trace(
                     logits, temperature, top_k, top_p, draw,
                     trace_candidates=trace_candidates,
                 )
             else:
-                token_id, probs = _next_token(logits, temperature, top_k, top_p, rng)
+                token_id, probs = _next_token(logits, temperature, top_k, top_p, rng, *controls)
             topk: list[dict[str, Any]] = []
             if trace_top_k and trace_top_k > 0:
                 order = sorted(range(len(probs)), key=lambda index: probs[index], reverse=True)[:trace_top_k]
@@ -368,15 +398,20 @@ class PureGPT:
                     {"token_id": index, "prob": probs[index]}
                     for index in order
                 ]
-            finished = eos_id is not None and token_id == eos_id
+            context.append(token_id)
+            matched = next((stop for stop in stops if len(context) >= len(stop) and context[-len(stop) :] == stop), None)
+            finished = (eos_id is not None and token_id == eos_id) or matched is not None
             item: dict[str, Any] = {
                 "step": step,
                 "token_id": token_id,
                 "prob": probs[token_id],
                 "finished": finished,
-                "context_len": len(context),
+                "context_len": len(context) - 1,
                 "topk": topk,
             }
+            if matched is not None:
+                item["stop_sequence"] = True
+                item["stop_sequence_ids"] = list(matched)
             if trace_attention:
                 item["attention"] = attention
                 item["hidden"] = hidden
@@ -385,7 +420,6 @@ class PureGPT:
             yield item
             if finished:
                 break
-            context.append(token_id)
 
 
 class _FlatRows:
@@ -437,12 +471,33 @@ def _nested_view(tensor: T.Tensor, shape: Sequence[int]):
     raise ValueError(f"unsupported trace shape {dims}")
 
 
+def _apply_generation_controls(
+    logits: Sequence[float],
+    history: Sequence[int],
+    repetition_penalty: float = 1.0,
+    no_repeat_ngram_size: int = 0,
+) -> list[float]:
+    """应用重复惩罚与 n-gram 封禁（与 torch 后端同一套规则）。"""
+    from minigpt import sampling
+
+    values = list(logits)
+    if repetition_penalty != 1.0 and history:
+        values = sampling.repetition_penalized_logits(values, history, repetition_penalty)
+    banned = sampling.ngram_banned_tokens(history, int(no_repeat_ngram_size))
+    if banned:
+        values = [NEG_INF if index in banned else value for index, value in enumerate(values)]
+    return values
+
+
 def _next_token(
     logits: Sequence[float],
     temperature: float,
     top_k: int,
     top_p: float,
     rng: random.Random,
+    history: Sequence[int] | None = None,
+    repetition_penalty: float = 1.0,
+    no_repeat_ngram_size: int = 0,
 ) -> tuple[int, list[float]]:
     """采样一个 token，返回 ``(token_id, 最终概率列表)``。
 
@@ -451,6 +506,10 @@ def _next_token(
     """
     from minigpt import sampling
 
+    if history is not None:
+        logits = _apply_generation_controls(
+            logits, history, repetition_penalty, no_repeat_ngram_size
+        )
     if temperature <= 0:
         probs = sampling.softmax(logits)
         token_id = max(range(len(probs)), key=lambda index: probs[index])

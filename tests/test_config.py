@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import json
 import os
-import tempfile
 import unittest
 from pathlib import Path
 
 from minigpt.config import Config, get_preset, parse_config
+from tests._tmp import temp_dir
 
 
 class ConfigTests(unittest.TestCase):
@@ -27,7 +27,7 @@ class ConfigTests(unittest.TestCase):
 
     def test_cli_overrides_config_and_env(self) -> None:
         """同一字段同时存在 CLI/文件/env 时以 CLI 为准，其余字段回落到文件值，且根路径为绝对。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config_path = Path(tmp) / "config.json"
             config_path.write_text(json.dumps({"n_layer": 5, "n_head": 4}), encoding="utf-8")
             # 临时注入环境变量，结束后按原值精确还原，避免污染其它测试。
@@ -68,7 +68,7 @@ class ConfigTests(unittest.TestCase):
 
     def test_portable_dict(self) -> None:
         """portable 序列化需把绝对路径降级为项目内相对路径，保证配置可迁移。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = Config(project_root=tmp, data_dir="data/x", runs_dir="runs")
             config.resolve_paths()
             portable = config.to_dict(portable=True)

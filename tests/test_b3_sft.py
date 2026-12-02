@@ -5,7 +5,6 @@ vocab size from the SFT tokenizer (the vocab=1 placeholder build is dead code).
 from __future__ import annotations
 
 import json
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -16,6 +15,7 @@ from minigpt.tokenization.char import CharTokenizer
 from minigpt.training.trainer import Trainer
 
 from tests.test_trainer_failures import FakeSource, torch
+from tests._tmp import temp_dir
 
 
 def write_sft_data(data_dir: Path) -> None:
@@ -31,7 +31,7 @@ class SftResumeBuildTests(unittest.TestCase):
     """覆盖 SftResumeBuildTests 相关行为。"""
     def test_resume_builds_model_once_with_real_vocab(self) -> None:
         """验证 断点续训、模型、词表 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             data_dir = Path(tmp) / "sft_data"
             data_dir.mkdir()
             write_sft_data(data_dir)

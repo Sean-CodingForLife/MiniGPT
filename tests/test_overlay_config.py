@@ -9,11 +9,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import tempfile
 import unittest
 from pathlib import Path
 
 from minigpt.config import overlay_config
+from tests._tmp import temp_dir
 
 
 def make_parser() -> argparse.ArgumentParser:
@@ -57,7 +57,7 @@ class OverlayConfigTests(unittest.TestCase):
 
     def test_config_file_overrides_preset(self) -> None:
         """配置文件层需高于 preset，低于显式 CLI 与 env。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             cfg = Path(tmp) / "c.json"
             cfg.write_text(json.dumps({"max_new_tokens": 13}), encoding="utf-8")
             args = overlay_config(
@@ -69,7 +69,7 @@ class OverlayConfigTests(unittest.TestCase):
 
     def test_env_overrides_config_file(self) -> None:
         """环境变量层高于配置文件，便于容器部署时统一改参。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             cfg = Path(tmp) / "c.json"
             cfg.write_text(json.dumps({"max_new_tokens": 13}), encoding="utf-8")
             old = os.environ.get("MINIGPT_MAX_NEW_TOKENS")

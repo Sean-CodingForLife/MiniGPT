@@ -6,7 +6,6 @@ import json
 import shutil
 import subprocess
 import sys
-import tempfile
 import threading
 import unittest
 from pathlib import Path
@@ -17,6 +16,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from minigpt.web.server import create_server  # noqa: E402
 from tests.test_web import make_run  # noqa: E402
+from tests._tmp import temp_dir
 
 ROOT = PROJECT_ROOT
 
@@ -26,7 +26,7 @@ class CompareApiTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls._tmp = tempfile.TemporaryDirectory(prefix="minigpt-b8-compare-")
+        cls._tmp = temp_dir(prefix="minigpt-b8-compare-")
         root = Path(cls._tmp.name)
         cls.runs_dir = root / "runs"
         cls.runs_dir.mkdir(parents=True)

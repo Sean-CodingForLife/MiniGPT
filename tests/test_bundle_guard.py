@@ -7,12 +7,12 @@ mock 断言 rmtree 从未被调用，并确认正常子目录只是因 checkpoin
 
 from __future__ import annotations
 
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from minigpt.bundle import ROOT, export_bundle
+from tests._tmp import temp_dir
 
 
 class ExportGuardTests(unittest.TestCase):
@@ -58,7 +58,7 @@ class ExportGuardTests(unittest.TestCase):
     def test_normal_subdirectory_still_allowed(self) -> None:
         """守卫不能过宽：全新嵌套目录应放行，只因子目录里的 checkpoint 不存在而失败。"""
         # 走的是「文件缺失」分支而不是路径守卫分支，用异常类型区分两者。
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             target = Path(tmp) / "nested" / "bundle"
             with self.assertRaises(FileNotFoundError):
                 export_bundle("nonexistent-checkpoint.pt", target, create_zip=False, force=True)

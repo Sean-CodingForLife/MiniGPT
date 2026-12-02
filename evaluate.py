@@ -59,29 +59,39 @@ def _num_parameters(bundle) -> int:
     return sum(parameter.numel() for parameter in model.parameters())
 
 
-def _loss_for_batches(bundle, batches) -> tuple[float, int]:
+def _loss_for_batches(bundle, batches) -> tuple[float, int, int, int]:
     """在若干 batch 上按 token 数加权平均 loss。
 
     参数:
         bundle: 加载好的模型/后端/tokenizer 组合。
         batches: 可迭代的 batch 序列。
     返回:
-        ``(平均 loss, 参与统计的 token 总数)``；非有限的 loss（NaN/Inf）会被
-        跳过，避免单个异常 batch 污染整体指标。
+        ``(平均 loss, 参与统计的 token 总数, 跳过的非有限 batch 数, batch 总数)``。
+        非有限 loss（NaN/Inf）会被跳过并计数（不能静默丢弃，否则指标会偏乐观）。
     异常:
         RuntimeError: 所有 batch 都没有有效 token。
     """
     total_loss = 0.0
     total_tokens = 0
+    skipped = 0
+    total = 0
     for batch in batches:
+        total += 1
         result = bundle.backend.eval_step(bundle.model, batch)
         if not math.isfinite(result.loss):
+            skipped += 1
             continue
         total_loss += result.loss * result.tokens
         total_tokens += result.tokens
+    if skipped:
+        print(
+            f"[warn] evaluation skipped {skipped}/{total} non-finite loss batch(es); "
+            "metrics are computed over the remaining batches only",
+            file=sys.stderr,
+        )
     if total_tokens == 0:
         raise RuntimeError("no evaluation tokens")
-    return total_loss / total_tokens, total_tokens
+    return total_loss / total_tokens, total_tokens, skipped, total
 
 
 def _sample(bundle, prompt: str, max_new_tokens: int, temperature: float, top_k: int, top_p: float) -> str:
@@ -148,12 +158,27 @@ def _capability_boundary(path: Path, bundle, stage: str, split: str, report: dic
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
-def _resolve_path(value: str) -> Path:
-    """相对路径按项目根解析（与 config.resolve_paths 的约定一致）。"""
+def _resolve_path(value: str, project_root: str | None = None) -> Path:
+    """相对路径按项目根解析（显式 ``--project_root`` 优先）。"""
     path = Path(value).expanduser()
     if not path.is_absolute():
-        path = default_project_root() / path
+        root = Path(project_root).expanduser() if project_root else default_project_root()
+        path = root / path
     return path.resolve()
+
+
+def _sha256_file(path: Path) -> str:
+    """分块计算 checkpoint 的 sha256，写入评估报告以便与导出模型卡对应。"""
+    import hashlib
+
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while True:
+            block = handle.read(1 << 20)
+            if not block:
+                break
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -165,16 +190,25 @@ def main(argv: list[str] | None = None) -> int:
     """
     args = overlay_config(build_parser(), argv, stage="sft")
     seed_everything(args.seed)
-    checkpoint_path = _resolve_path(args.checkpoint)
+    project_root = getattr(args, "project_root", None)
+    checkpoint_path = _resolve_path(args.checkpoint, project_root)
     bundle = _load_bundle(str(checkpoint_path), args.device)
     if args.data_dir:
-        bundle.config.data_dir = str(_resolve_path(args.data_dir))
+        bundle.config.data_dir = str(_resolve_path(args.data_dir, project_root))
     # stage 优先取显式参数；否则用 checkpoint 内记录的阶段；最后退回 pretrain。
     stage = args.stage or bundle.payload.get("stage", "pretrain")
     data_dir = Path(bundle.config.data_dir)
     out_dir = ensure_dir(
-        str(_resolve_path(args.output_dir)) if args.output_dir else checkpoint_path.parent / f"eval_{args.split}"
+        str(_resolve_path(args.output_dir, project_root))
+        if args.output_dir
+        else checkpoint_path.parent / f"eval_{args.split}"
     )
+    checkpoint_sha256 = _sha256_file(checkpoint_path)
+    checkpoint_fields = {
+        "checkpoint": str(checkpoint_path),
+        "checkpoint_file": checkpoint_path.name,
+        "checkpoint_sha256": checkpoint_sha256,
+    }
 
     if stage == "pretrain":
         source = PretrainSource(data_dir)
@@ -188,15 +222,17 @@ def main(argv: list[str] | None = None) -> int:
             num_batches=args.num_batches,
             seed=args.seed,
         )
-        loss, tokens = _loss_for_batches(bundle, batches)
+        loss, tokens, skipped, total = _loss_for_batches(bundle, batches)
         sample_prompt = bundle.config.sample_prompt or "\n"
         sample = _sample(bundle, sample_prompt, 80, args.temperature, args.top_k, args.top_p)
         report = {
             "stage": stage,
             "split": args.split,
-            "checkpoint": str(Path(args.checkpoint).resolve()),
+            **checkpoint_fields,
             "data_dir": str(data_dir),
             "tokens": tokens,
+            "batches_total": total,
+            "nonfinite_batches": skipped,
             "loss": loss,
             "perplexity": math.exp(min(loss, 50.0)),  # 截断上限防止溢出
             "bpc": loss / math.log(2),
@@ -210,9 +246,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     # SFT：先算仅答案部分的 loss，再逐条生成并汇总生成指标。
-    source = SFTJsonlSource(data_dir, tokenizer=bundle.tokenizer, block_size=bundle.config.block_size)
+    # tokenizer 身份必须在注入前校验：若先注入 checkpoint tokenizer 再比较，
+    # 两边永远是同一个对象，检查恒真。这里让数据源自己解析（数据目录 /
+    # sft_meta 记录的目录），再与 checkpoint 比对。
+    source = SFTJsonlSource(data_dir, block_size=bundle.config.block_size)
     if source.tokenizer.state_dict() != bundle.tokenizer.state_dict():
-        raise ValueError("checkpoint tokenizer does not match the SFT data")
+        raise ValueError(
+            "checkpoint tokenizer does not match the SFT data tokenizer "
+            f"({data_dir}); re-run prepare_sft with the pretraining tokenizer"
+        )
+    # 状态已证明一致：继续用 checkpoint 的实例，避免两套等价对象混用。
+    source.tokenizer = bundle.tokenizer
     batches = source.eval_batches(
         split=args.split,
         batch_size=bundle.config.batch_size,
@@ -220,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
         num_batches=args.num_batches,
         seed=args.seed,
     )
-    answer_loss, tokens = _loss_for_batches(bundle, batches)
+    answer_loss, tokens, skipped, total = _loss_for_batches(bundle, batches)
 
     split_file = data_dir / f"{args.split}.jsonl"
     records = _read_jsonl(split_file, args.max_samples)
@@ -267,9 +311,11 @@ def main(argv: list[str] | None = None) -> int:
     report = {
         "stage": stage,
         "split": args.split,
-        "checkpoint": str(Path(args.checkpoint).resolve()),
+        **checkpoint_fields,
         "data_dir": str(data_dir),
         "tokens": tokens,
+        "batches_total": total,
+        "nonfinite_batches": skipped,
         "answer_loss": answer_loss,
         "perplexity": math.exp(min(answer_loss, 50.0)),
         "metrics": metrics,

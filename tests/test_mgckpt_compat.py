@@ -11,7 +11,6 @@ from __future__ import annotations
 import hashlib
 import json
 import struct
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -20,6 +19,7 @@ from minigpt.pure.checkpoint import (
     load_pure_checkpoint,
     save_pure_checkpoint,
 )
+from tests._tmp import temp_dir
 
 
 def make_payload() -> dict:
@@ -75,7 +75,7 @@ class MgckptCompatTests(unittest.TestCase):
     """验证 v2（float64）无损往返，且旧 v1（float32）文件仍可按截断精度读取。"""
 
     def setUp(self) -> None:
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-mgckpt-")
+        self._tmp = temp_dir(prefix="minigpt-mgckpt-")
         self.root = Path(self._tmp.name)
 
     def tearDown(self) -> None:

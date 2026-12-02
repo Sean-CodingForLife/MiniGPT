@@ -15,7 +15,6 @@ import contextlib
 import io
 import json
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -25,6 +24,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from tests.test_trainer_failures import make_config, make_trainer, torch  # noqa: E402
+from tests._tmp import temp_dir
 
 
 def read_events(run_dir: Path) -> list[dict]:
@@ -46,7 +46,7 @@ class StructuredPhaseEventTests(unittest.TestCase):
 
     def test_short_training_emits_phase_events(self) -> None:
         """一次 4 步训练需产出配对的 eval_start/eval_end、checkpoint_saved 与 run 边界事件。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, max_steps=4, eval_interval=2, save_interval=2, callbacks="telemetry")
             trainer = make_trainer(config)
             with contextlib.redirect_stdout(io.StringIO()):
@@ -85,7 +85,7 @@ class StructuredPhaseEventTests(unittest.TestCase):
 
     def test_early_stop_emits_triggered_event(self) -> None:
         """连续无改进触发早停时，事件需只发一次并带上 patience/best_val 与真实步数。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(
                 tmp, max_steps=10, eval_interval=1, patience=2, min_delta=0.0, callbacks="telemetry"
             )
@@ -108,7 +108,7 @@ class StructuredPhaseEventTests(unittest.TestCase):
 
     def test_evaluate_direct_call_emits_eval_pair(self) -> None:
         """绕过训练循环直接调用 evaluate 时也必须成对写出 eval_start/eval_end。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp)
             trainer = make_trainer(config)
             with contextlib.redirect_stdout(io.StringIO()):

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import math
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -22,6 +21,7 @@ except ImportError:  # 无 torch 环境：torch 用例由类装饰器跳过，pu
     TorchBackend = None
 from minigpt.config import Config
 from minigpt.training.trainer import Trainer
+from tests._tmp import temp_dir
 
 
 class FakeTokenizer:
@@ -103,7 +103,7 @@ class GradAccumPoisoningTests(unittest.TestCase):
     """覆盖 GradAccumPoisoningTests 相关行为。"""
     def test_nonfinite_microbatch_does_not_step_with_partial_gradients(self) -> None:
         """Window = [good, NaN]: the whole window must be discarded, no optimizer step."""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, grad_accum_steps=2, max_steps=1)
             trainer = make_trainer(config)
             backend = trainer.backend
@@ -140,7 +140,7 @@ class GradAccumPoisoningTests(unittest.TestCase):
 
     def test_all_good_window_still_steps(self) -> None:
         """验证 `test_all_good_window_still_steps` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, grad_accum_steps=2, max_steps=1)
             trainer = make_trainer(config)
             params_before = [p.detach().clone() for p in trainer.model.parameters()]
@@ -160,7 +160,7 @@ class TrainFailurePathTests(unittest.TestCase):
 
     def test_keyboard_interrupt_marks_stopped(self) -> None:
         """验证 `test_keyboard_interrupt_marks_stopped` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp)
             trainer = make_trainer(config)
             with mock.patch.object(trainer.data_source, "train_batch", side_effect=KeyboardInterrupt):
@@ -170,7 +170,7 @@ class TrainFailurePathTests(unittest.TestCase):
 
     def test_exception_marks_failed_and_reraises(self) -> None:
         """验证 `test_exception_marks_failed_and_reraises` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp)
             trainer = make_trainer(config)
             with mock.patch.object(
@@ -184,7 +184,7 @@ class TrainFailurePathTests(unittest.TestCase):
 
     def test_early_stop_marks_stopped_and_saves(self) -> None:
         """验证 早停、停止 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, max_steps=10, eval_interval=1, patience=1, min_delta=0.0)
             trainer = make_trainer(config)
             losses = iter([2.0, 2.5, 2.6, 2.7, 2.8, 2.9])
@@ -196,7 +196,7 @@ class TrainFailurePathTests(unittest.TestCase):
 
     def test_nonfinite_eval_loss_raises_instead_of_silent_skip(self) -> None:
         """验证 评估、loss 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp)
             trainer = make_trainer(config)
             from minigpt.backends.base import EvalResult

@@ -53,6 +53,19 @@ def top_k_threshold(scaled: Sequence[float], top_k: int) -> float | None:
     return sorted(scaled, reverse=True)[k - 1]
 
 
+def top_k_keep(scaled: Sequence[float], top_k: int) -> list[bool]:
+    """top-k 保留掩码：按缩放后的 logit 排名取前 k 个（含并列）。
+
+    掩码必须作用在 **logit 排名** 上，而不是把 logit 阈值直接和概率比较：
+    logit 与概率是单调关系，但数值尺度不同；旧实现拿 logit 阈值过滤概率，
+    会出现「一个都截不掉」或「全部过滤后回退均匀分布」两种错误。
+    """
+    threshold = top_k_threshold(scaled, top_k)
+    if threshold is None:
+        return [True] * len(scaled)
+    return [value >= threshold for value in scaled]
+
+
 def nucleus_keep(stage_probs: Sequence[float], top_p: float) -> list[bool]:
     """nucleus（top-p）保留掩码：按概率降序累积，保留"之前累积 <= top_p"的 token。
 
@@ -102,11 +115,11 @@ def sample_from_logits(
 
     scaled = temperature_scale(logits, temperature)
     probs = softmax(scaled)
-    threshold = top_k_threshold(scaled, top_k)
-    if threshold is not None:
-        probs = [value if value >= threshold else 0.0 for value in probs]
+    keep = top_k_keep(scaled, top_k)
+    if not all(keep):
+        probs = [value if kept else 0.0 for value, kept in zip(probs, keep)]
         total = sum(probs)
-        # 数值下溢/并列截断可能使保留概率全零：回退均匀分布而非除零崩溃。
+        # softmax 下溢可能让保留的概率全为 0：回退均匀分布而非除零崩溃。
         probs = [value / total for value in probs] if total > 0 else [1.0 / len(probs)] * len(probs)
     keep = nucleus_keep(probs, top_p)
     if not all(keep):
@@ -154,8 +167,9 @@ def sample_with_trace(
     scaled = temperature_scale(logits, temperature)
     raw_probs = softmax(scaled)
     threshold = top_k_threshold(scaled, top_k)
-    if threshold is not None:
-        stage_probs = [value if value >= threshold else 0.0 for value in raw_probs]
+    keep_top_k = top_k_keep(scaled, top_k)
+    if not all(keep_top_k):
+        stage_probs = [value if kept else 0.0 for value, kept in zip(raw_probs, keep_top_k)]
         total = sum(stage_probs)
         stage_probs = (
             [value / total for value in stage_probs]
@@ -323,6 +337,7 @@ __all__ = [
     "softmax",
     "temperature_scale",
     "top_k_threshold",
+    "top_k_keep",
     "nucleus_keep",
     "inverse_cdf_token",
     "sample_from_logits",

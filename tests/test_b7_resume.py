@@ -16,7 +16,6 @@ import io
 import json
 import os
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -29,6 +28,7 @@ import sft  # noqa: E402
 from minigpt.config import Config, parse_config  # noqa: E402
 from minigpt.training.job_manager import JobManager, JobNotFound  # noqa: E402
 from tests.test_trainer_failures import make_config, make_trainer, torch  # noqa: E402
+from tests._tmp import make_pretrain_data, temp_dir
 
 PYTHON = sys.executable
 
@@ -79,7 +79,7 @@ class ResumeParsingTests(unittest.TestCase):
 
     def test_resume_json_bool_and_auto_apply(self) -> None:
         """验证 断点续训 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             path = Path(tmp) / "cfg.json"
             path.write_text(json.dumps({"resume": "auto"}), encoding="utf-8")
             config = parse_config("pretrain", ["--config", str(path)])
@@ -116,8 +116,8 @@ class ResumeAutoTrainerTests(unittest.TestCase):
     @unittest.skipIf(torch is None, "torch not installed")
     def test_pretrain_resume_auto_continues_from_last_checkpoint(self) -> None:
         """验证 预训练、断点续训、checkpoint 相关行为。"""
-        data_dir = str(PROJECT_ROOT / "data" / "shakespeare_en")
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
+            data_dir = str(make_pretrain_data(tmp))
             config = make_config(tmp, max_steps=2, run_name="auto-run", data_dir=data_dir)
             buffer = io.StringIO()
             with contextlib.redirect_stdout(buffer):
@@ -140,13 +140,13 @@ class ResumeAutoTrainerTests(unittest.TestCase):
     @unittest.skipIf(torch is None, "torch not installed")
     def test_pretrain_resume_auto_without_checkpoint_errors(self) -> None:
         """验证 预训练、断点续训、checkpoint 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             (Path(tmp) / "runs" / "empty-run").mkdir(parents=True)
             config = make_config(
                 tmp,
                 run_name="empty-run",
                 resume="auto",
-                data_dir=str(PROJECT_ROOT / "data" / "shakespeare_en"),
+                data_dir=str(make_pretrain_data(tmp)),
             )
             config_path = _write_config(tmp, config, "empty")
             err = io.StringIO()
@@ -157,7 +157,7 @@ class ResumeAutoTrainerTests(unittest.TestCase):
 
     def test_sft_resume_auto_requires_run_name(self) -> None:
         """验证 SFT、断点续训 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(tmp, stage="sft", run_name="", resume="auto")
             config_path = _write_config(tmp, config, "sft")
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -205,7 +205,7 @@ class ResumeAutoTrainerTests(unittest.TestCase):
                 resume=resume,
             )
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             trainer = build(pure_config(tmp, max_steps=1), resume=False)
             with contextlib.redirect_stdout(io.StringIO()):
                 trainer.train()
@@ -224,7 +224,7 @@ class ResumeAutoTrainerTests(unittest.TestCase):
         from minigpt.training.trainer import Trainer
         from tests.test_trainer_failures import FakeSource
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             config = make_config(
                 tmp,
                 backend_type="pure",
@@ -261,7 +261,7 @@ class ResumeJobManagerTests(unittest.TestCase):
     """JobManager.resume_job：复用冻结配置 + resumed 事件。"""
 
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-b7-resume-")
+        self._tmp = temp_dir(prefix="minigpt-b7-resume-")
         self.project = Path(self._tmp.name) / "project"
         self.project.mkdir()
         self.runs_dir = self.project / "runs"

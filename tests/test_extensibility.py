@@ -6,7 +6,6 @@
 
 from __future__ import annotations
 
-import tempfile
 import unittest
 import uuid
 from pathlib import Path
@@ -21,6 +20,7 @@ from minigpt.backends.base import ModelBackend
 from minigpt.config import Config
 from minigpt.registry import load_plugin
 from minigpt.training.trainer import Trainer
+from tests._tmp import temp_dir
 
 
 class FakeTokenizer:
@@ -58,7 +58,7 @@ class ExtensibilityTests(unittest.TestCase):
 
         # 用 uuid 后缀避免与其它测试/多次运行的同名注册冲突。
         name = f"dummy_{uuid.uuid4().hex[:8]}"
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             plugin = Path(tmp) / "plugin.py"
             plugin.write_text(
                 "from minigpt import registry\n"
@@ -92,7 +92,7 @@ class ExtensibilityTests(unittest.TestCase):
             def on_train_end(self, state):
                 self.path.write_text(f"end:{state.step}", encoding="utf-8")
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             # 极小模型 + 单步评估，把训练成本压到秒级。
             config = Config(
                 project_root=tmp,

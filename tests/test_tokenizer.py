@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -15,6 +14,7 @@ if str(ROOT) not in sys.path:
 from minigpt.registry import TOKENIZERS
 from minigpt.tokenization import CharTokenizer, SPECIALS, SPECIALS_IDS
 from minigpt.tokenization.base import Tokenizer
+from tests._tmp import temp_dir
 
 
 class CharTokenizerTest(unittest.TestCase):
@@ -93,7 +93,7 @@ class CharTokenizerTest(unittest.TestCase):
     def test_save_and_load_directory_and_file(self) -> None:
         """验证 `test_save_and_load_directory_and_file` 对应的行为约定。"""
         tok = CharTokenizer.build("xyz")
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             directory = Path(tmp) / "data"
             path = tok.save(directory)
             self.assertEqual(path, directory / "tokenizer.json")
@@ -105,7 +105,7 @@ class CharTokenizerTest(unittest.TestCase):
 
     def test_load_missing_raises(self) -> None:
         """验证 `test_load_missing_raises` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             with self.assertRaises(FileNotFoundError):
                 CharTokenizer.load(Path(tmp) / "nope")
 
