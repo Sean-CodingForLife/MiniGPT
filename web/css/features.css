@@ -1,0 +1,180 @@
+/* 项目流水线链、N07 对比页、N08 面板内评估、N09 参数对比。
+ * 拆自 style.css（3117-3292 行），层叠顺序由 style.css 的 @import 保证。
+ */
+
+/* ------------------------------------------------------------------ N07 对比页 */
+.compare-run-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.compare-run-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 8px 10px;
+  min-height: 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-inset);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.compare-run-item:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.compare-run-item input[type="checkbox"] {
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+}
+
+.compare-run-name {
+  font-family: var(--mono);
+  font-size: var(--fs-base);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare-run-meta {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  flex: 0 0 auto;
+}
+
+.compare-detail-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compare-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--sp-3);
+}
+
+.compare-chart-box {
+  height: 240px;
+}
+
+/* ------------------------------------------------------------------ N08 面板内评估 */
+.eval-launch-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-inset);
+  margin-bottom: 10px;
+}
+
+.eval-launch-form .field {
+  flex: 1 1 180px;
+}
+
+.eval-launch-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 22px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.eval-launch-progress.error {
+  color: var(--bad);
+}
+
+/* ------------------------------------------------------------------ N09 参数对比 */
+.gen-compare-panel {
+  margin-top: 0;
+}
+
+.gen-compare-variants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 8px 0;
+}
+
+.gen-compare-variant {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: flex-end;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-inset);
+}
+
+.gen-compare-variant .field {
+  flex: 0 1 110px;
+}
+
+.gen-compare-variant .gen-compare-remove {
+  margin-left: auto;
+}
+
+.gen-compare-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.gen-compare-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-inset);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gen-compare-card.error {
+  border-color: color-mix(in srgb, var(--red) 50%, transparent);
+}
+
+.gen-compare-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-soft);
+}
+
+.gen-compare-card-params {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-family: var(--mono);
+  word-break: break-all;
+}
+
+.gen-compare-card-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--mono);
+  font-size: var(--fs-base);
+  background: var(--bg-panel);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.gen-compare-card-meta {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+

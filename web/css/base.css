@@ -1,0 +1,247 @@
+/* 基础层：设计令牌（颜色/间距/字体）、主题变量、全局排版。
+ * 拆自 style.css（1-243 行），层叠顺序由 style.css 的 @import 保证。
+ */
+
+/* ============================================================
+   MiniGPT 控制台 · 设计系统 v3「石墨 / Graphite」
+   克制的高级工程控制台：近中性石墨底 + 单一沉稳靛蓝主色，
+   语义色低饱和、仅作点缀；圆角克制（2/4/6px，无胶囊）；
+   装饰性渐变一律去除，仅保留“数据即渐变”的功能性色带
+   （概率条、注意力热图、图例）。所有色值/尺度走令牌，禁止硬编码。
+   令牌分层：背景(bg→panel→panel-2→inset→raised→overlay→scrim)、
+   边框三级、文本四级、主色族 + 语义四色 + 图表八色 + 动效。
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+
+  /* 背景分层：中性石墨，极低色度，靠明度分层而非色相 */
+  --bg: #0e0f12;
+  --bg-panel: #16181c;
+  --bg-panel-2: #191b20;
+  --bg-inset: #0b0c0e;
+  --bg-raised: #212429;
+  --bg-overlay: rgba(8, 9, 11, 0.72);
+  --bg-scrim: rgba(6, 7, 9, 0.5);
+
+  /* 边框：中性灰，soft 用半透明白避免偏色 */
+  --border: #2a2d33;
+  --border-soft: rgba(255, 255, 255, 0.07);
+  --border-strong: #3a3e45;
+
+  /* 文本四级（对深色底均 ≥ 4.5:1，中性微暖） */
+  --text: #ececef;
+  --text-soft: #c4c6cc;
+  --muted: #9a9da6;
+  --faint: #8b8e96;
+
+  /* 主色族：沉稳靛蓝（单一主色，不再青紫粉混用） */
+  --accent: #7c93f0;
+  --accent-2: #6178e0;
+  --accent-strong: #9aabf5;
+  --accent-ink: #0d1024;
+  --accent-soft: rgba(124, 147, 240, 0.12);
+  --accent-glow: rgba(124, 147, 240, 0.26);
+
+  /* 语义色：低饱和、克制，仅状态点缀 */
+  --green: #5fb88f;
+  --green-soft: rgba(95, 184, 143, 0.12);
+  --amber: #d3a44e;
+  --amber-soft: rgba(211, 164, 78, 0.12);
+  --red: #d97a72;
+  --red-soft: rgba(217, 122, 114, 0.12);
+  --purple: #9d8cc4;
+  --purple-soft: rgba(157, 140, 196, 0.12);
+  --orange: #cf9463;
+  --pink: #c98aa6;
+  --bad: #d97a72;
+
+  /* 图表八色：低饱和但色相可分，配合虚线/直接图例区分 */
+  --chart-1: #7c93f0;
+  --chart-2: #d3a44e;
+  --chart-3: #9d8cc4;
+  --chart-4: #5fb88f;
+  --chart-5: #cf9463;
+  --chart-6: #c98aa6;
+  --chart-7: #6fb3b8;
+  --chart-8: #d97a72;
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-tick: #9a9da6;
+  --chart-legend: #c4c6cc;
+
+  /* 概率色带（生成页：低→高，功能性数据渐变，保留） */
+  --prob-low: #d97a72;
+  --prob-mid: #d3a44e;
+  --prob-high: #5fb88f;
+
+  /* 尺度 */
+  --fs-2xs: 10px;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-base: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 19px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  /* 圆角克制：卡片 6 / 控件 4 / 微元素 2，全站无胶囊 */
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-xs: 2px;
+  --radius-tag: 4px;
+  /* 阴影克制：低透明、短距，靠边框而非投影分层 */
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --focus-ring: 0 0 0 2px var(--accent-glow);
+  /* 动效令牌：统一时长/缓动，供 transition 与 keyframes 复用 */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 0.12s;
+  --dur: 0.18s;
+  --dur-slow: 0.3s;
+  /* 字体三类：界面中文无衬线 / 展示标题 / 数据等宽。
+     纯系统/本地字体，不发起任何外部字体请求。 */
+  --font-ui: system-ui, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-data: "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, "Courier New", monospace;
+  --sans: var(--font-ui);
+  --mono: var(--font-data);
+  /* 字重 / 行高 / 字距令牌 */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --lh-tight: 1.25;
+  --lh-ui: 1.5;
+  --lh-read: 1.65;
+  --ls-tight: -0.02em;
+  --ls-label: 0.04em;
+  --ls-wide: 0.08em;
+  --scroll-thumb: #33363d;
+  --scroll-thumb-hover: #454951;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* 亮色：暖灰纸面，同一靛蓝主色的深档变体 */
+  --bg: #f4f4f2;
+  --bg-panel: #ffffff;
+  --bg-panel-2: #fafaf9;
+  --bg-inset: #efefec;
+  --bg-raised: #e6e6e2;
+  --bg-overlay: rgba(28, 29, 33, 0.4);
+  --bg-scrim: rgba(28, 29, 33, 0.28);
+
+  --border: #d8d8d3;
+  --border-soft: rgba(0, 0, 0, 0.07);
+  --border-strong: #b9b9b2;
+
+  --text: #1c1d21;
+  --text-soft: #3c3e44;
+  --muted: #62646c;
+  --faint: #6e7078;
+
+  --accent: #4f63d2;
+  --accent-2: #3f51bd;
+  --accent-strong: #6178e0;
+  --accent-ink: #f3f4fd;
+  --accent-soft: rgba(79, 99, 210, 0.1);
+  --accent-glow: rgba(79, 99, 210, 0.28);
+
+  --green: #27795a;
+  --green-soft: rgba(39, 121, 90, 0.1);
+  --amber: #8a6519;
+  --amber-soft: rgba(138, 101, 25, 0.1);
+  --red: #c0504a;
+  --red-soft: rgba(192, 80, 74, 0.09);
+  --purple: #6f5aa0;
+  --purple-soft: rgba(111, 90, 160, 0.09);
+  --orange: #b06a35;
+  --pink: #a85a7c;
+  --bad: #c0504a;
+
+  --chart-1: #4f63d2;
+  --chart-2: #8a6519;
+  --chart-3: #6f5aa0;
+  --chart-4: #27795a;
+  --chart-5: #b06a35;
+  --chart-6: #a85a7c;
+  --chart-7: #357f84;
+  --chart-8: #c0504a;
+  --chart-grid: rgba(0, 0, 0, 0.08);
+  --chart-tick: #62646c;
+  --chart-legend: #3c3e44;
+
+  --prob-low: #c0504a;
+  --prob-mid: #8a6519;
+  --prob-high: #27795a;
+
+  --shadow: 0 1px 2px rgba(28, 29, 33, 0.06);
+  --shadow-lg: 0 12px 36px rgba(28, 29, 33, 0.16);
+  --scroll-thumb: #c4c4be;
+  --scroll-thumb-hover: #a9a9a2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--fw-regular) var(--fs-md)/var(--lh-ui) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 数据容器统一等宽数字；中文段落仍走界面字体，避免 CJK 回退混排。 */
+.metric-value,
+.kv-value,
+.stage-kv-value,
+.event-step,
+.gen-cand-cell,
+.gen-chip-prob,
+.gen-chip-index,
+.attn-metric,
+.attn-ctl output,
+.gen-play-speed output,
+.gen-play-progress,
+.sample-step,
+.task-drawer-row-meta,
+.compare-run-name,
+.stage-row-title {
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+::selection {
+  background: var(--accent-glow);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}
+

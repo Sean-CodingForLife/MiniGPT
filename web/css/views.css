@@ -1,0 +1,434 @@
+/* 只读阶段视图与应用内对话框：数据/评测/导出/对比列表、全局任务抽屉、滚动条。
+ * 拆自 style.css（1926-2355 行），层叠顺序由 style.css 的 @import 保证。
+ */
+
+/* ------------------------------------------------------------------ 应用内对话框 */
+.app-dialog {
+  width: min(480px, 92vw);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  color: var(--text);
+  padding: 18px 20px 16px;
+  box-shadow: var(--shadow-lg);
+}
+
+.app-dialog::backdrop {
+  background: var(--bg-overlay);
+}
+
+.app-dialog-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-tight);
+  margin-bottom: 8px;
+}
+
+.app-dialog-body {
+  font-size: var(--fs-base);
+  color: var(--text-soft);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: var(--lh-ui);
+}
+
+.app-dialog-body.danger {
+  color: var(--red);
+}
+
+.app-dialog-input {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.app-dialog-error {
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  color: var(--red);
+  min-height: 0;
+}
+
+.app-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: 16px;
+}
+
+/* ------------------------------------------------------------------ 阶段页签 */
+.stage-tag {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-label);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+  padding: 1px 7px;
+}
+
+/* 只读阶段视图（数据 / 评测 / 导出 / 对比）：固定视口，左列表右详情，各自滚动 */
+.stage-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.6fr);
+  gap: 10px;
+  padding: 10px 14px;
+  width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+
+.stage-view .panel {
+  padding: 10px 12px 11px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.stage-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+  flex: 0 0 auto;
+}
+
+.stage-panel-head h2 {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+.stage-head-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.stage-list,
+.stage-detail {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.stage-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 10px;
+  margin-bottom: 6px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg-inset) 45%, transparent);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.stage-row:hover {
+  border-color: var(--accent-2);
+}
+
+.stage-row.active,
+.stage-row[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.stage-row-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stage-row-title {
+  font-family: var(--mono);
+  font-size: var(--fs-base);
+  color: var(--text);
+}
+
+.stage-row-meta {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-family: var(--mono);
+}
+
+.stage-row-sub {
+  color: var(--faint);
+  font-size: var(--fs-xs);
+  font-family: var(--mono);
+}
+
+.stage-row-sub.error,
+.stage-row-sub .error {
+  color: var(--red);
+}
+
+.stage-raw-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: 4px 2px;
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  border-bottom: 1px dashed var(--border-soft);
+}
+
+.stage-subhead {
+  margin: 12px 0 6px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--muted);
+  letter-spacing: var(--ls-label);
+}
+
+.stage-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stage-kv-row {
+  display: grid;
+  grid-template-columns: 122px minmax(0, 1fr);
+  gap: var(--sp-2);
+  align-items: start;
+}
+
+.stage-kv-key {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.stage-kv-value {
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-family: var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.stage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  margin-bottom: 4px;
+}
+
+.stage-table th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: var(--fw-medium);
+  border-bottom: 1px solid var(--border-soft);
+  padding: 4px 5px;
+  white-space: nowrap;
+}
+
+.stage-table td {
+  color: var(--text);
+  border-bottom: 1px dashed var(--border-soft);
+  padding: 4px 5px;
+  vertical-align: top;
+  word-break: break-word;
+}
+
+/* 表格中的纯数字/哈希列仍走等宽，便于纵向对齐。 */
+.stage-table td.num,
+.stage-table td code {
+  font-family: var(--font-data);
+}
+
+.stage-sample {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  margin-bottom: 6px;
+  background: color-mix(in srgb, var(--bg-inset) 40%, transparent);
+}
+
+.stage-sample-head {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-family: var(--mono);
+  margin-bottom: 3px;
+}
+
+.stage-sample-q {
+  color: var(--accent);
+  font-size: var(--fs-sm);
+}
+
+.stage-sample-a {
+  color: var(--green);
+  font-size: var(--fs-sm);
+  margin-top: 2px;
+}
+
+.stage-sample-meta {
+  color: var(--faint);
+  font-size: var(--fs-xs);
+  font-family: var(--mono);
+  margin-top: 2px;
+}
+
+.stage-preview {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-read);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ------------------------------------------------------------------ 全局任务抽屉 */
+.task-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 92vw);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 16px;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: drawer-in var(--dur) var(--ease);
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: var(--bg-scrim);
+}
+
+.task-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.task-drawer-head h2 {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+.task-drawer-hint {
+  font-size: var(--fs-xs);
+}
+
+.task-drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.task-drawer-row {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  margin-bottom: 6px;
+  background: color-mix(in srgb, var(--bg-inset) 45%, transparent);
+}
+
+.task-drawer-row.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.task-drawer-row-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.task-drawer-run {
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.task-drawer-row-meta {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  margin: 2px 0 4px;
+}
+
+.task-drawer-row-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.task-drawer-console {
+  flex: 0 0 auto;
+  height: 180px;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ 滚动条（双引擎同色） */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+

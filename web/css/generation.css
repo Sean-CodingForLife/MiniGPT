@@ -1,0 +1,758 @@
+/* 生成可视化页：控制条、播放控制、token 时间轴、采样流水线、分支与输出、完整矩阵浮层。
+ * 拆自 style.css（1172-1925 行），层叠顺序由 style.css 的 @import 保证。
+ */
+
+/* ------------------------------------------------------------------ 生成页 */
+.generation-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 14px 20px;
+  width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+
+.generation-view .panel {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: visible;
+  flex: 0 0 auto;
+}
+
+.generation-view .panel h2 {
+  font-size: var(--fs-base);
+  margin-bottom: 0;
+}
+
+.gen-panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2) 10px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+  flex: 0 0 auto;
+}
+
+.gen-panel-head h2 {
+  margin: 0;
+}
+
+.gen-hint {
+  font-size: var(--fs-sm);
+}
+
+.gen-panel-head .switch {
+  margin-left: auto;
+}
+
+/* -- 控制条 ------------------------------------------------------------- */
+.gen-bar {
+  gap: 6px;
+}
+
+.gen-bar-fields {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.gen-bar-fields > .field {
+  max-width: 100%;
+}
+
+/* grow 字段给足基准宽度：窄屏整行换行，而不是被压到 0 后内容溢出裁切 */
+.gen-bar-fields > .field.grow {
+  flex: 1 1 260px;
+}
+
+.gen-field-run select {
+  min-width: 190px;
+  max-width: 100%;
+}
+
+.gen-field-template select {
+  width: 84px;
+}
+
+.gen-field-num input {
+  width: 74px;
+}
+
+.gen-bar-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+#gen-prompt {
+  min-height: 0;
+  height: 34px;
+  font-family: var(--mono);
+  width: 100%;
+  min-width: 0;
+}
+
+.gen-bar-status {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+#gen-status {
+  min-height: 0;
+}
+
+/* -- 播放控制 ----------------------------------------------------------- */
+.gen-playbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg-inset) 50%, transparent);
+}
+
+.gen-playbar .btn {
+  min-width: 56px;
+}
+
+.gen-play-speed {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 180px;
+  flex: 1 1 180px;
+  max-width: 280px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.gen-play-speed > span {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.gen-play-speed output {
+  font-family: var(--mono);
+  color: var(--accent);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--radius-xs);
+  background: var(--border-strong);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: var(--radius-xs);
+  background: var(--border-strong);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}
+
+.gen-play-progress {
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.gen-play-hint {
+  font-size: var(--fs-xs);
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.gen-playbar.playing #gen-play-pause {
+  border-color: color-mix(in srgb, var(--amber) 50%, transparent);
+  color: var(--amber);
+}
+
+/* -- ① token 时间轴 ------------------------------------------------------ */
+.gen-strip-panel {
+  flex: 0 0 auto;
+}
+
+.gen-strip {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-height: 58px;
+  padding-bottom: 4px;
+}
+
+.gen-chip {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  justify-content: space-between;
+  width: 68px;
+  padding: 4px 5px 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg-inset) 55%, transparent);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  text-align: left;
+}
+
+.gen-chip:hover {
+  border-color: var(--accent-2);
+}
+
+.gen-chip.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-glow);
+}
+
+.gen-chip-index {
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  line-height: var(--lh-tight);
+}
+
+.gen-chip-token {
+  font-size: var(--fs-md);
+  line-height: var(--lh-tight);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gen-chip-prob {
+  font-size: var(--fs-2xs);
+  color: var(--muted);
+  line-height: var(--lh-tight);
+}
+
+.gen-chip-bar {
+  display: block;
+  height: 3px;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  overflow: hidden;
+}
+
+.gen-chip-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-xs);
+}
+
+.gen-chip.eos .gen-chip-token {
+  color: var(--purple);
+}
+
+/* 固定前缀（改选/重抽时被钉住的 token），只读展示 */
+.gen-pin-group {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px 6px 3px 4px;
+  border-right: 1px dashed var(--border);
+  margin-right: 2px;
+}
+
+.gen-pin-label {
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--ls-label);
+}
+
+.gen-pin-chips {
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.gen-chip.pinned {
+  width: 38px;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--amber) 45%, transparent);
+  background: var(--amber-soft);
+  cursor: default;
+  opacity: 0.9;
+}
+
+.gen-chip.pinned .gen-chip-token {
+  color: var(--amber);
+}
+
+/* -- ②③④ 主区 --------------------------------------------------------- */
+.gen-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--sp-3);
+  align-items: start;
+}
+
+.gen-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.gen-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.gen-pipeline {
+  max-height: 460px;
+  overflow: auto;
+}
+
+.gen-attn-strip {
+  display: block;
+  width: 100%;
+  height: 160px;
+  flex: 0 0 auto;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+}
+
+.gen-attn-note {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  flex: 0 0 auto;
+}
+
+.gen-branches {
+  max-height: 560px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* -- 采样流水线 --------------------------------------------------------- */
+.gen-sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg-inset) 45%, transparent);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.gen-sum b {
+  color: var(--text-soft);
+  font-weight: var(--fw-semibold);
+  margin-right: 3px;
+}
+
+.gen-sum .gen-sum-chosen {
+  color: var(--green);
+}
+
+.gen-stage-legend,
+.gen-cand-row {
+  display: grid;
+  grid-template-columns: 70px 62px 62px 62px 62px minmax(72px, 1fr) 74px;
+  gap: 6px;
+  align-items: center;
+}
+
+.gen-stage-legend {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-label);
+  padding: 0 2px 4px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.gen-cand-row {
+  padding: 3px 2px;
+  border-bottom: 1px dashed var(--border-soft);
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+}
+
+.gen-cand-row.chosen {
+  background: var(--green-soft);
+  border-radius: var(--radius-xs);
+}
+
+.gen-cand-row.out-k,
+.gen-cand-row.out-p {
+  opacity: 0.55;
+}
+
+.gen-cand-token {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--amber);
+}
+
+.gen-cand-row.chosen .gen-cand-token {
+  color: var(--green);
+}
+
+.gen-cand-cell {
+  text-align: right;
+  color: var(--muted);
+}
+
+.gen-cand-cell.zero {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+
+.gen-cand-cell.same {
+  color: var(--text);
+}
+
+.gen-cand-bar {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--muted) 16%, transparent);
+  overflow: hidden;
+}
+
+.gen-cand-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-xs);
+  background: var(--accent);
+}
+
+.gen-cand-bar-fill.chosen {
+  background: var(--green);
+}
+
+.gen-cand-action {
+  justify-self: end;
+}
+
+.gen-mini-btn {
+  padding: 3px 9px;
+  min-height: 26px;
+  font-size: var(--fs-sm);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.gen-mini-btn:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* 累积轴 */
+.gen-axis {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.gen-axis-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  margin-bottom: 5px;
+}
+
+.gen-axis-track {
+  position: relative;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--muted) 7%, transparent),
+    color-mix(in srgb, var(--muted) 7%, transparent) 4px,
+    color-mix(in srgb, var(--muted) 15%, transparent) 4px,
+    color-mix(in srgb, var(--muted) 15%, transparent) 8px
+  );
+  overflow: hidden;
+}
+
+.gen-axis-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-right: 1px solid color-mix(in srgb, var(--bg) 60%, transparent);
+}
+
+.gen-axis-seg.chosen {
+  outline: 1px solid var(--green);
+  outline-offset: -1px;
+}
+
+.gen-axis-u {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--amber);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--amber) 80%, transparent);
+}
+
+.gen-axis-u::after {
+  content: "u";
+  position: absolute;
+  top: -14px;
+  left: -3px;
+  color: var(--amber);
+  font-size: var(--fs-2xs);
+  font-family: var(--mono);
+}
+
+.gen-axis-scale {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  margin-top: 3px;
+  font-family: var(--mono);
+}
+
+/* -- 分支列表 ----------------------------------------------------------- */
+.gen-branch-item {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  background: color-mix(in srgb, var(--bg-inset) 45%, transparent);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gen-branch-item:hover {
+  border-color: var(--accent-2);
+}
+
+.gen-branch-item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.gen-branch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.gen-branch-name {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gen-branch-status {
+  flex: 0 0 auto;
+  font-size: var(--fs-xs);
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.gen-branch-status.running {
+  color: var(--amber);
+  border-color: color-mix(in srgb, var(--amber) 40%, transparent);
+}
+
+.gen-branch-status.done {
+  color: var(--green);
+  border-color: color-mix(in srgb, var(--green) 35%, transparent);
+}
+
+.gen-branch-status.error {
+  color: var(--red);
+  border-color: color-mix(in srgb, var(--red) 35%, transparent);
+}
+
+.gen-branch-sub {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-family: var(--mono);
+}
+
+.gen-branch-preview {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gen-branch-preview.error {
+  color: var(--red);
+}
+
+.gen-branch-del {
+  align-self: flex-end;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  border: none;
+  background: none;
+  cursor: pointer;
+  min-height: 24px;
+}
+
+.gen-branch-del:hover {
+  color: var(--red);
+}
+
+/* -- ⑤ 输出 ------------------------------------------------------------- */
+.gen-output-panel {
+  flex: 0 0 auto;
+}
+
+.gen-output {
+  min-height: 64px;
+  max-height: 220px;
+  overflow: auto;
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: var(--lh-read);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.gen-output .gen-out-token {
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+  padding: 0 1px;
+}
+
+.gen-output .gen-out-token:hover {
+  background: var(--accent-glow);
+}
+
+.gen-output .gen-out-prompt {
+  color: var(--muted);
+}
+
+.gen-output .gen-out-eos {
+  color: var(--purple);
+}
+
+/* -- 完整矩阵浮层 ------------------------------------------------------- */
+#gen-heatmap {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-inset);
+  margin-top: 8px;
+}
+
+.gen-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.gen-legend-bar {
+  width: 160px;
+  height: 9px;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(90deg, transparent, var(--accent));
+}
+
+.gen-dialog {
+  width: min(860px, 94vw);
+  max-height: min(92vh, 820px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  color: var(--text);
+  padding: 14px 16px 16px;
+  box-shadow: var(--shadow-lg);
+}
+
+.gen-dialog::backdrop {
+  background: var(--bg-overlay);
+}
+
+.gen-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.gen-dialog-head h2 {
+  margin: 0;
+  font-size: var(--fs-base);
+  color: var(--text-soft);
+}
+
+.gen-dialog .field span {
+  font-size: var(--fs-xs);
+}
+

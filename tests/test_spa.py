@@ -1,11 +1,12 @@
 """针对 `test_spa.py` 的单元测试与回归保护。"""
 from __future__ import annotations
 
-import tempfile
 import unittest
 from pathlib import Path
 
 from minigpt.web.server import ApiError, DashboardApp
+from tests._tmp import temp_dir
+from tests.web_assets import read_css, read_js_view
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,10 +17,10 @@ class SpaTests(unittest.TestCase):
         """验证 SPA 前端 相关行为。"""
         index = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
-        generation = (ROOT / "web" / "js" / "generation.js").read_text(encoding="utf-8")
+        generation = read_js_view(ROOT, "generation")
         router = (ROOT / "web" / "js" / "router.js").read_text(encoding="utf-8")
-        dashboard = (ROOT / "web" / "js" / "dashboard.js").read_text(encoding="utf-8")
-        style = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        dashboard = read_js_view(ROOT, "dashboard")
+        style = read_css(ROOT)
 
         self.assertIn('type="module"', index)
         self.assertIn('href="#/generate"', index)
@@ -52,8 +53,8 @@ class SpaTests(unittest.TestCase):
         index = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
         router = (ROOT / "web" / "js" / "router.js").read_text(encoding="utf-8")
-        dashboard = (ROOT / "web" / "js" / "dashboard.js").read_text(encoding="utf-8")
-        style = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        dashboard = read_js_view(ROOT, "dashboard")
+        style = read_css(ROOT)
 
         # 六个阶段页签 + 共用训练工作区 + 只读视图
         for route in ("data", "pretrain", "sft", "eval", "generate", "export"):
@@ -114,8 +115,8 @@ class SpaTests(unittest.TestCase):
     def test_failure_feedback_and_quick_entry(self) -> None:
         """验证 失败路径 相关行为。"""
         index = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-        dashboard = (ROOT / "web" / "js" / "dashboard.js").read_text(encoding="utf-8")
-        style = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        dashboard = read_js_view(ROOT, "dashboard")
+        style = read_css(ROOT)
 
         for marker in (
             'id="toast-region"',
@@ -144,8 +145,8 @@ class SpaTests(unittest.TestCase):
     def test_state_driven_run_card(self) -> None:
         """验证 `test_state_driven_run_card` 对应的行为约定。"""
         index = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-        dashboard = (ROOT / "web" / "js" / "dashboard.js").read_text(encoding="utf-8")
-        style = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        dashboard = read_js_view(ROOT, "dashboard")
+        style = read_css(ROOT)
 
         for marker in (
             'id="run-card-status"',
@@ -168,8 +169,8 @@ class SpaTests(unittest.TestCase):
     def test_classic_attention_demo(self) -> None:
         """验证 注意力 相关行为。"""
         index = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-        generation = (ROOT / "web" / "js" / "generation.js").read_text(encoding="utf-8")
-        style = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        generation = read_js_view(ROOT, "generation")
+        style = read_css(ROOT)
         attention_path = ROOT / "web" / "js" / "attention.js"
         self.assertTrue(attention_path.is_file())
         attention = attention_path.read_text(encoding="utf-8")
@@ -283,8 +284,8 @@ class SpaTests(unittest.TestCase):
     def test_generation_playback_controls(self) -> None:
         """验证 生成 相关行为。"""
         index = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-        generation = (ROOT / "web" / "js" / "generation.js").read_text(encoding="utf-8")
-        style = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        generation = read_js_view(ROOT, "generation")
+        style = read_css(ROOT)
         for marker in (
             'id="gen-play-pause"',
             'id="gen-play-step"',
@@ -299,15 +300,15 @@ class SpaTests(unittest.TestCase):
 
     def test_sft_checkpoint_guard(self) -> None:
         """验证 SFT、checkpoint、防护 相关行为。"""
-        dashboard = (ROOT / "web" / "js" / "dashboard.js").read_text(encoding="utf-8")
+        dashboard = read_js_view(ROOT, "dashboard")
         for marker in ("sftConfigProblem", "去配置 checkpoint", "无法创建 SFT 任务", "无法启动 SFT 任务"):
             self.assertIn(marker, dashboard)
 
     def test_run_lifecycle_bar(self) -> None:
         """验证 生命周期 相关行为。"""
         index = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-        dashboard = (ROOT / "web" / "js" / "dashboard.js").read_text(encoding="utf-8")
-        style = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        dashboard = read_js_view(ROOT, "dashboard")
+        style = read_css(ROOT)
 
         self.assertIn('id="run-lifecycle"', index)
         for marker in ("renderLifecycle", "lifecycle-node", "openFailureDialog"):
@@ -317,7 +318,7 @@ class SpaTests(unittest.TestCase):
 
     def test_inference_endpoint_validation_and_worker_dispatch(self) -> None:
         """验证 推理、校验、推理 worker 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             root = Path(tmp)
             run_dir = root / "runs" / "demo"
             run_dir.mkdir(parents=True)

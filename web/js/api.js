@@ -55,6 +55,7 @@ export const endpoints = {
   projectRuns: (id) => path("projects", id, "runs"),
   inferenceStream: () => path("inference", "stream"),
   inferenceCompare: () => path("inference", "compare"),
+  inferenceCompareCancel: () => path("inference", "compare", "cancel"),
 };
 
 /* ------------------------------------------------------------------ 请求管道 */

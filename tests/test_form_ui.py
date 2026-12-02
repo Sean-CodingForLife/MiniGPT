@@ -11,6 +11,8 @@ import re
 import unittest
 from pathlib import Path
 
+from tests.web_assets import read_css, read_js_view
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -20,8 +22,8 @@ class FormUiStaticTests(unittest.TestCase):
     def test_form_and_json_modes_are_wired(self) -> None:
         """表单与 JSON 编辑器都必须接线，且编辑器默认隐藏、样式类不得缺失。"""
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-        app = (ROOT / "web" / "js" / "dashboard.js").read_text(encoding="utf-8")
-        css = (ROOT / "web" / "style.css").read_text(encoding="utf-8")
+        app = read_js_view(ROOT, "dashboard")
+        css = read_css(ROOT)
 
         for marker in ("id=\"config-form\"", "id=\"editor-form-btn\"", "id=\"editor-json-btn\"", "id=\"config-editor\""):
             self.assertIn(marker, html)
@@ -36,7 +38,7 @@ class FormUiStaticTests(unittest.TestCase):
         import json
 
         config = json.loads((ROOT / "config.example.json").read_text(encoding="utf-8"))
-        app = (ROOT / "web" / "js" / "dashboard.js").read_text(encoding="utf-8")
+        app = read_js_view(ROOT, "dashboard")
         # 直接从 JS 源码里截取 FIELD_GROUPS / FIELD_META 两段声明做键名比对，
         # 省去引入浏览器或解析 JS 的开销。
         groups_block = app.split("var FIELD_GROUPS = [", 1)[1].split("  var FIELD_META =", 1)[0]
