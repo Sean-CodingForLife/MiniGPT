@@ -23,6 +23,8 @@ class DocumentationTests(unittest.TestCase):
         self.assertLessEqual(len(text.splitlines()), 120)
         self.assertIn("MANUAL.md", text)
         self.assertIn("CONSTRUCTION.md", text)
+        self.assertIn("CHANGELOG.md", text)
+        self.assertIn("SECURITY.md", text)
 
     def test_manual_is_the_single_long_manual(self) -> None:
         """MANUAL.md 需覆盖从安装到故障排查的全部章节，且不能残留未填写的占位符。"""
@@ -49,11 +51,43 @@ class DocumentationTests(unittest.TestCase):
             "MiniGPT Bundle",
             "生成过程可视化",
             "SPA",
+            "运维与发布",
+            "healthcheck.py",
+            "backup_runs.py",
+            "release.py",
+            "回滚",
+            "多 seed",
+            "SFT 数据质检",
         ]
         missing = [word for word in required if word not in text]
         self.assertEqual(missing, [], f"MANUAL.md missing sections: {missing}")
         self.assertNotIn("LEAD-FILL", text)
         self.assertIn("screenshots/dashboard.png", text)
+
+    def test_changelog_tracks_release_and_migration(self) -> None:
+        """CHANGELOG 必须记录当前版本、不兼容变更、迁移与回滚方案。"""
+        from minigpt import __version__
+
+        text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn(f"## {__version__}", text)
+        for word in ("不兼容变更", "迁移", "回滚方案", "已知边界"):
+            self.assertIn(word, text)
+        self.assertNotIn("LEAD-FILL", text)
+
+    def test_security_policy_is_short_and_actionable(self) -> None:
+        """安全审计摘要必须存在，并覆盖部署边界、控制项与回归命令。"""
+        text = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
+        self.assertLessEqual(len(text.splitlines()), 120)
+        for word in ("部署形态", "已验证的控制", "安全回归命令", "明确不做"):
+            self.assertIn(word, text)
+
+    def test_construction_has_security_and_ops_contract(self) -> None:
+        """施工合同必须包含安全/运维/发布契约，并索引 CHANGELOG。"""
+        text = (ROOT / "CONSTRUCTION.md").read_text(encoding="utf-8")
+        self.assertIn("安全与运维契约", text)
+        self.assertIn("CHANGELOG.md", text)
+        for word in ("威胁模型", "健康巡检", "发布与回滚", "变更门槛"):
+            self.assertIn(word, text)
 
     def test_readme_has_no_placeholders(self) -> None:
         """README 中不能出现 LEAD-FILL 之类的模板占位标记。"""
@@ -99,7 +133,7 @@ class DocumentationTests(unittest.TestCase):
     def test_manual_records_actual_demo_metrics(self) -> None:
         """手册引用的 demo 指标必须来自真实运行结果，防止示例数字过期或臆造。"""
         text = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
-        for value in ("1.9539", "5.0775", "1,003,854"):
+        for value in ("1.9617", "5.0805", "1,003,854"):
             self.assertIn(value, text)
 
 

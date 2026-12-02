@@ -9,8 +9,10 @@
 
 | 文件 | 定位 | 规则 |
 |---|---|---|
-| `CONSTRUCTION.md` | 施工合同：范围、验收、决策、契约、风险 | 当前范围与验收的唯一依据 |
+| `CONSTRUCTION.md` | 施工合同：范围、验收、决策、契约、风险、安全运维 | 当前范围与验收的唯一依据 |
 | `MANUAL.md` | 唯一长手册：零基础概念、操作、代码导读、实验、故障、术语、附录 | 所有学习/使用说明都放这里 |
+| `CHANGELOG.md` | 版本变更、不兼容项与迁移、回滚方案 | 只记录已发布版本，按版本倒序 |
+| `SECURITY.md` | 安全审计摘要、部署边界、报告流程 | 与 §11 威胁模型同步，保持短小 |
 | `README.md` | 短入口：安装、5 分钟命令、两个文档链接 | 不超过 120 行 |
 | `runs/<run_id>/` | 实验产物：配置、指标、事件、checkpoint、报告 | 不是文档，不参与“文档散落”判断 |
 
@@ -35,7 +37,7 @@
 ### 1.2 当前非目标
 
 - 纯 Python Tensor/autograd 后端已实现（A18，tiny 训练/推理）；纯后端的大模型训练（0.81M/10M）不实用，不在本机进行。
-- 不在本机全量训练 10M 模型。
+- 10M SFT 只做到 **1000 步 patience 早停 + 20 样本 test/3-seed 冒烟**（见 8.1）；不追求 2000 步上限与正式终评，更强机器才能承担完整预算。10M 预训练已在本机 CPU 跑完 5000 步。
 - 不承诺“可用聊天助手”质量。
 - 不做 BPE/WordPiece、多模态、RLHF、分布式训练、集群调度。
 - 不做公网鉴权/多租户。
@@ -50,7 +52,7 @@
 - PyTorch 全流程：数据准备、字符级 tokenizer、预训练、SFT、评估、对话、Web 控制面板、checkpoint 恢复、模型包导出；
 - 中英文双主 demo；
 - 合成 SFT 与公开中文指令数据两条路径；
-- 10M 中英文配置可实例化、校验参数、跑 2–3 步冒烟，不在本机全量训练。
+- 10M 中英文配置可实例化、校验参数、跑冒烟；英文 10M 预训练已在本机 CPU 实际跑完 5000 步（best val 1.4052，约 14 小时）；英文 10M SFT 在合成 demo 数据上跑到 **1000 步 patience 早停**（best val 1.3632 @500），完成 20 样本 test 与 3-seed 聚合，**未跑满 2000 步上限，不构成模型质量结论**。
 
 当前不包含：纯后端的大模型训练（0.81M/10M 在纯 Python 下不实用）、严格 `transformers` 兼容、BPE/子词 tokenizer、HF Hub 上传。（纯 Python Tensor/autograd 后端本身已实现，见 A18。）
 
@@ -77,12 +79,12 @@
 | A9 | 截图 | Edge headless 生成 `screenshots/dashboard.png`、`stage-data.png`；内置浏览器生成 `spa-generate.png`，并人工检查 |
 | A10 | 移植 | 任意 cwd、配置优先级、checkpoint 移动、无 torch 看板、绝对路径/依赖扫描 |
 | A11 | 文档 | `CONSTRUCTION.md`/`MANUAL.md`/`README.md` 齐备互链；docstring/章节测试通过 |
-| A12 | 10M 校验 | 中英文配置参数校验 + 2–3 步冒烟；命令/估算写入文档；本机不全量训练 |
+| A12 | 10M 校验 | 中英文配置参数校验 + 冒烟；英文 10M 预训练已跑完 5000 步（best val 1.4052）；英文 10M SFT 1000 步早停 + 20 样本 test/3-seed；命令/耗时/估算写入文档；2000 步上限与正式终评不在本机进行 |
 | A13 | 可扩展 | `ModelBackend` 协议、`TorchBackend`、registry、`--plugins`、扩展测试 |
 | A14 | 可复现 | 所有 demo 权重/指标/截图可由脚本重新生成，不依赖外部权重/API |
 | A15 | 可交换包 | `export.py` 生成 HF 风格自有 bundle（config/权重/tokenizer/模型卡/run.py/serve.py/MANIFEST）；从临时 cwd 运行、`--verify` 通过；不声称 transformers 兼容 |
 | A16 | 生成可视化 | `chat.py --stream` 输出逐 token 概率/top-k；`visualize.py` 生成单文件 HTML（概率条、注意力热图、hidden 摘要）；三者共用采样过程 trace（T=1/温度/top-k/top-p/累积轴/`u`）；不请求外部资源 |
-| A17 | SPA / 面板 | 原生 ESM + 六阶段 hash SPA（`#/data`、`#/pretrain`、`#/sft`、`#/eval`、`#/generate`、`#/export`，`#/dashboard` 重定向到 `#/pretrain`）；数据/评测/导出为只读扫描接口；生成视图经 `POST /api/v1/inference/stream`（NDJSON）逐 token 渲染；看板后端保持无 torch |
+| A17 | SPA / 面板 | 原生 ESM + 八视图 hash SPA（`#/projects`、`#/data`、`#/pretrain`、`#/sft`、`#/eval`、`#/generate`、`#/compare`、`#/export`）；数据/评测/导出为只读扫描接口；生成视图经 `POST /api/v1/inference/stream`（NDJSON）逐 token 渲染；看板后端保持无 torch |
 | A18 | 纯后端 | `minigpt/pure/`：自研 Tensor/autograd/AdamW、纯 GPT、`PureBackend`、`.mgckpt`；与 torch 同权重对拍；`--backend_type pure` 训练 tiny 预设，`chat.py`/`evaluate.py` 按后缀分派；bundle `weights.f32` + `run.py --engine pure` 无 torch 运行 |
 
 ---
@@ -98,7 +100,7 @@
 | 前端 | Chart.js 4.4.7（本地 vendor）+ 原生 JS/CSS | CDN、运行时网络、Node 构建链 |
 | 测试 | `unittest` | pytest 及其他测试框架 |
 
-- `requirements.txt` 只有 `torch>=2.1,<3`（唯一运行时依赖；本机测试 2.15.0）。
+- `requirements.txt` 只有 `torch==2.15.0`（唯一运行时依赖，精确钉住；带哈希的完整环境见 `requirements.lock.txt`，用 `python -m pip install --require-hashes -r requirements.lock.txt` 安装）。
 - 数据二进制读写用 `array`/`struct`，显式小端；不使用 numpy。
 - 后端不得在模块顶层导入 torch；看板必须能在无 PyTorch 的机器上运行。
 - 新增后端不得引入新依赖。
@@ -298,7 +300,7 @@ python_version, torch_version, created_at, run_id
 - mini-run：block/batch 减半、200 步；初始 loss 偏差 ≤0.5、梯度有限且 >0、前 100 步 loss 下降 ≥0.2。
 - 早停：预训练 patience=10 次评估；SFT patience=5；min_delta=0；best 覆盖保存。
 - `--resume` 恢复 model/optimizer/step/best/RNG/早停；`--init_from` 只加载模型权重。
-- 10M：5000 步预训练 + 2000 步 SFT，batch 32/16，lr 6e-4/1e-4，warmup 200；本机不训练。
+- 10M：5000 步预训练 + 2000 步 SFT，batch 32/16，lr 6e-4/1e-4，warmup 200；本机已跑完 10M **预训练**（5000 步，best val 1.4052）；10M SFT 跑到 **1000 步 patience 早停**（batch 16、block 256、数据 `sft_demo_en`、best val 1.3632 @500），用于验证产物/评估链路，不跑满 2000 步上限、不做正式终评。
 
 ### 8.1 预设
 
@@ -312,6 +314,8 @@ python_version, torch_version, created_at, run_id
 | `sft_debug_zh` | sft | match init | sft_demo_zh | 8 | 128 | 300 | 1e-4 | 中文 SFT |
 | `sft_10m` | sft | match init | 真实 SFT | 16 | 256 | 2000 | 1e-4 | 10M 参考配置 |
 
+**10M SFT 记录（2026-12-02，run `tenm-sft-demo2`）**：从 `runs/pretrain_20261116_101424/best.pt` 初始化，数据 `data/sft_demo_en`，batch 16、block 256、`max_steps=2000`、`patience=5`；在 1000 步按 patience 早停（best val **1.3632 @ 500**；续跑段约 64 分钟，累计约 83 分钟）。test（4 batch / 20 样本 / 32 new tokens）：answer_loss 1.8011、PPL 6.06、empty_rate 0.45、exact_match 0、char_F1 0.143、repetition 0、EOS 1.00；3 seed 聚合：loss 1.805±0.039、PPL 6.08±0.24、empty 0.417±0.024、char_F1 0.189±0.032、EOS 0.933±0.062。**这是 20 样本冒烟，不是质量结论；2000 步上限未跑满，正式终评未做。**
+
 ---
 
 ## 9. 风险登记
@@ -319,7 +323,7 @@ python_version, torch_version, created_at, run_id
 | 风险 | 应对 |
 |---|---|
 | 纯后端被误认为能替代 PyTorch 大模型训练 | `minigpt/pure/` 已接入 tiny 训练与 `.mgckpt` 推理，但 0.81M/10M 在纯 Python 下不实用；文档按此边界描述 |
-| CPU 训练慢 | debug 限步；10M 不本机全训；手册估算 |
+| CPU 训练慢 | debug 限步；10M 只跑完预训练与 1000 步 SFT 早停，2000 步上限/正式终评不做；手册记录实测与估算 |
 | 旧 GPU 不可用 | 本机 CPU；现代 GPU 按手册 |
 | 公开数据许可 | 仅研究、只缓存不提交、注明 CC BY-NC |
 | 看板无鉴权 | 默认 localhost；内网警告；固定脚本/白名单/校验 |
@@ -333,9 +337,41 @@ python_version, torch_version, created_at, run_id
 
 ## 10. 当前实现清单
 
-当前实现覆盖：环境与包骨架、config/优先级、registry、backend 协议、字符级 tokenizer、数据下载/清洗/二进制读写、SFT 合成与 Alpaca-ZH 导入、三分、模型/TorchBackend/Trainer/checkpoint/callbacks/early stop/telemetry、CLIs、mini-run、双主 debug 预训练、合成 SFT、Web JobManager、配置编辑、原生 ESM + 六阶段页签 SPA（数据/预训练/SFT/评测/生成/导出）、只读数据集/评测/导出扫描接口、Chart.js 前端、/api/v1/inference/stream 流式子进程推理与逐 token 渲染、Alpaca-ZH SFT smoke、评估、chat、流式 token 概率、生成过程 HTML 可视化、截图、MANUAL/README/docstrings、10M 校验、全量 unittest/移植/依赖测试、模型包导出、纯 Python 张量/autograd/纯 GPT/`PureBackend`/`.mgckpt` 与对拍、`--backend_type pure` tiny 训练、`.mgckpt` 的 chat/evaluate 分派。纯后端大模型训练、严格 HF 兼容、HF Hub 上传当前不包含。
+当前实现覆盖：环境与包骨架、config/优先级、registry、backend 协议、字符级 tokenizer、数据下载/清洗/二进制读写（加载时校验分片 sha256）、SFT 合成与 Alpaca-ZH 导入、三分、模型/TorchBackend/Trainer/checkpoint/callbacks/early stop/telemetry、CLIs、mini-run（零更新/非有限梯度不通过）、双主 debug 预训练、合成 SFT、Web JobManager、配置编辑、原生 ESM + 八视图 SPA（项目/数据/预训练/SFT/评测/生成/对比/导出）、只读数据集/评测/导出扫描接口、Chart.js 前端、/api/v1/inference/stream 流式子进程推理与逐 token 渲染、参数对比与服务端取消、Alpaca-ZH SFT smoke、评估、chat、流式 token 概率、生成过程 HTML 可视化、截图、MANUAL/README/docstrings、10M 校验、全量 unittest/移植/依赖测试、SFT 数据质检（空值/重复/group 泄漏/tokenizer 覆盖；英文数字答案已改写为单词，覆盖率 99.98%）、模型包导出（临时目录构建 + 原子替换）、纯 Python 张量/autograd/纯 GPT/`PureBackend`/`.mgckpt` 与对拍、`--backend_type pure` tiny 训练、`.mgckpt` 的 chat/evaluate 分派。纯后端大模型训练、严格 HF 兼容、HF Hub 上传当前不包含。
 
+---
 
+## 11. 安全与运维契约
 
+### 11.1 威胁模型
 
+| 场景 | 假设 | 控制 |
+|---|---|---|
+| 本机单用户 | 看板默认只绑 `127.0.0.1`，无登录 | 不做公网鉴权；暴露到内网必须自行加反代鉴权/TLS，并按 §11.2 配置允许主机 |
+| 浏览器跨站请求 / DNS rebinding | 恶意网页可能向本机端口发请求 | 校验 `Host` 头（回环 + 显式 `--allow-host` / `MINIGPT_WEB_ALLOW_HOSTS`，通配监听仅放行 IP 字面量）；写请求额外校验 `Origin` 与 `Content-Type: application/json` |
+| 路径穿越 | `run_id`/文件名来自请求 | 名字白名单正则 + `resolve()` 后必须仍在 `runs/`/`configs/` 内；静态资源同样处理 |
+| 模型包投毒 | Bundle 来自不可信来源 | `--verify` 校验 MANIFEST sha256、拒绝未登记文件、拒绝 `.pyc/.pyo/__pycache__` 与路径逃逸；`run.py/serve.py` 禁止写字节码 |
+| 破坏性操作 | 删除/导出可能误伤源码 | 强制删除先校验 PID；导出先拒绝受保护目录，再临时目录构建、校验、原子替换，失败保留旧产物 |
+| 任务滥用 | 看板可启动训练 | 固定脚本 + 冻结配置 + 活动任务上限 + 并发推理槽位；推理超时/Cancel 会杀掉子进程 |
+| 数据许可 | 公开 SFT 为 CC BY-NC | 只缓存不提交，文档注明仅研究 |
+| 依赖供应链 | pip 包被替换 | `requirements.txt` 精确钉版本；`requirements.lock.txt` 全量哈希 + `--require-hashes`；CI 只装锁文件声明的版本 |
 
+**明确不做**：公网鉴权、多租户、沙箱隔离不可信模型包代码（`run.py/serve.py` 仍是可执行 Python，只应在信任来源后运行）、模型文件加密。
+
+### 11.2 运行与监控
+
+- 健康巡检：`python scripts/healthcheck.py --runs-dir runs` 扫描卡死（心跳超时 + PID 存活）、失败、缺产物、磁盘不足；有任意告警时退出码 1，可直接接 cron/任务计划做告警。JSON 输出（`--json`）供监控系统采集。
+- 性能基线：`python scripts/benchmark.py --quick` 写入 `runs/_perf/baseline-*.json`；数字只用于同机回归对比（非承诺）。
+- 日志：服务端把启动/停止/删除/推理错误写入 `runs/_diagnostics.jsonl`（只读接口不记录）；训练日志在 `runs/<id>/console.log` 与 `events.jsonl`。
+- 备份：`python scripts/backup_runs.py backup --runs-dir runs --output backups/<name>.zip` 生成带 MANIFEST 的归档；`verify` 校验成功后才允许 `restore`，恢复按 run 原子替换、覆盖需 `--force`。建议在长训练结束、发布前各做一次。
+
+### 11.3 发布与回滚
+
+- 发布：`python scripts/release.py` 产出 `dist/release-<version>/` 下 sdist + wheel + `SHA256SUMS` + `release_manifest.json`；`--check` 复核文件齐全与哈希一致；安装冒烟由 `acceptance.py --with-wheel` 负责；打 tag 必须显式 `--tag --yes` 且工作区干净。
+- 验收：`python scripts/acceptance.py`（或 `--fast`）生成 `runs/_acceptance/` 下的 JSON/Markdown 报告，覆盖版本、文档、测试、ruff、前端运行时；完整模式追加安全回归、故障注入与备份恢复演练；`--with-wheel` 追加 wheel 冒烟。
+- 回滚：按 `CHANGELOG.md` 的“回滚方案”执行——安装包按上一版 manifest 哈希重装，源码回退 tag 后重跑测试与验收，运行产物与数据格式无需迁移（checkpoint/bundle 格式未变）。
+- 版本纪律：`pyproject.toml`、`minigpt/__init__.__version__`、`CHANGELOG.md` 三处一致，由 `tests/test_docs.py` 与 release `--check` 双重校验。
+
+### 11.4 变更门槛
+
+任何影响契约的改动必须同时更新：本文件对应章节、`MANUAL.md` 操作步骤、`SECURITY.md`（涉及安全边界时）、`CHANGELOG.md`（若已发布）、相关测试。CI 必须全绿：ruff（E9/F63/F7/F82）、unittest（Ubuntu×2 + Windows）、覆盖率 ≥ 70%、ESLint `no-undef`、jsdom 路由冒烟、可选 `dist/` 漂移检查。

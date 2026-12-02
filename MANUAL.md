@@ -4,8 +4,8 @@
 > - 文档定位：**本仓库唯一的长文档**。零基础概念、操作命令、代码导读、实验方法、故障排查、术语与附录全部集中在这里；`README.md` 只是短入口，`CONSTRUCTION.md` 是施工合同（范围/验收/数据许可的唯一依据）。
 > - 读者假设：**没有机器学习背景**也能从第 3 章开始读；有经验者可直接跳到第 10 章之后的实操章节。
 > - 命令约定：默认给 Windows PowerShell 写法（本机开发环境）；Linux/macOS 只需把 `python` 换成 `python3`、把 `.\.venv\Scripts\python.exe` 换成 `.venv/bin/python`。所有命令都在**项目根目录**执行。
-> - 结果说明：本手册第 5–6 章与第 27 章的指标/耗时/截图来自当前参考运行（run_id 见第 27 章），可用相同命令与 seed 复核；**SFT demo 能力很弱、10M 未在本机全量训练**，不要把这些数字外推成“可用助手/大模型效果”。
-> - 重要声明：本仓库是**方法/实验室项目**，不是训练好的聊天助手。默认 demo 只训练 0.81M 参数的字符级小模型，合成 SFT 数据只用于验证训练管道；10M 模型**本机没有全量训练**，只提供配置、命令与估算。
+> - 结果说明：本手册第 5–6 章与第 27 章的指标/耗时/截图来自当前参考运行（run_id 见第 27 章），可用相同命令与 seed 复核；**SFT demo 能力很弱、10M SFT 只跑到 1000 步早停**，不要把这些数字外推成“可用助手/大模型效果”。
+> - 重要声明：本仓库是**方法/实验室项目**，不是训练好的聊天助手。默认 demo 只训练 0.81M 参数的字符级小模型，合成 SFT 数据只用于验证训练管道；10M 模型在本机跑过完整预训练与 1000 步 SFT（早停），正式终评仍需要更强机器。
 
 ## 目录
 
@@ -71,7 +71,7 @@ MiniGPT 是一个**从零手写的字符级（character-level）小型 GPT 实�
 ### 1.3 这个项目**不是**什么（请在开始前接受这几点）
 
 - **不是训练好的聊天助手。** 0.81M 参数的字符级模型只能学到“像训练语料的文本”，不能可靠回答事实问题；合成 SFT 数据（`data/demo_sft_*.jsonl`）**只用于验证训练管道**（证明“数据 → loss 下降 → 能生成”这条路走通），不代表真实能力。
-- **不是 10M 模型的训练交付。** 10M 配置（`en_10m`/`zh_10m`/`sft_10m`）可以实例化、校验参数、跑 2–3 步冒烟，但**本机没有全量训练**；全量训练需要更强机器。
+- **不是 10M 模型的训练交付。** 10M 配置（`en_10m`/`zh_10m`/`sft_10m`）可以实例化、校验参数、跑冒烟；英文 10M 预训练已完整跑过 5000 步，SFT 跑到 1000 步按 patience 早停，正式终评需要更强机器。
 - **不是 BPE/多模态/RLHF/分布式训练框架。** 这些是明确的非目标。
 - **不是性能工程。** 数据只有 1–10MB 量级，故意不用 numpy（数据二进制读写用标准库 `array`/`struct`），CPU 上跑几分钟到几十分钟；目标是“看得懂”，不是“训得快”。
 - **不保证可复现到“跨机器逐位一致”**：同一机器、同一环境、同一 seed 下可以复现；换 GPU/驱动/算子实现时，浮点结果可能有微小差异，这属于正常现象（第 16 章会解释哪些东西被固定、哪些没有）。
@@ -102,7 +102,7 @@ MiniGPT 是一个**从零手写的字符级（character-level）小型 GPT 实�
 ### 2.2 当前实现范围
 
 - **当前实现**：PyTorch 全流程（数据准备 → 字符级 tokenizer → 预训练 → SFT → 评估 → 对话）、中英文双主 demo、Web 控制面板、checkpoint 恢复、测试与移植、模型包导出。
-- **当前规模**：debug 配置 0.81M 参数可训练/导出；10M 配置（6 层/6 头/384 维/block 256）已在本机 CPU 完整跑过一次 5000 步预训练（`runs/pretrain_20261116_101424`，约 14 小时，best val 1.4052），但**没有做 10M 的 SFT 与 test 评估**。
+- **当前规模**：debug 配置 0.81M 参数可训练/导出；10M 配置（6 层/6 头/384 维/block 256）已在本机 CPU 完整跑过一次 5000 步预训练（`runs/pretrain_20261116_101424`，约 14 小时，best val 1.4052）；SFT 跑到 1000 步按 patience 早停（`runs/tenm-sft-demo2`，best val 1.3632 @500）并做 20 样本 test 冒烟，**未跑满 2000 步上限、未做正式终评**。
 - **当前不包含**：纯后端的大模型训练（0.81M/10M 在纯 Python 下不实用）、严格 `transformers` 兼容、BPE/子词 tokenizer、HF Hub 上传。（纯 Python Tensor/autograd 后端已实现，见第 31 章。）
 - **当前扩展点**：`ModelBackend` 协议、registry、`--plugins` 和自定义 callback（第 19 章）；当前有 `TorchBackend` 与 `PureBackend`（第 31 章）。
 
@@ -110,11 +110,11 @@ MiniGPT 是一个**从零手写的字符级（character-level）小型 GPT 实�
 
 | demo | 语料 | 模型 | 步骤 | 目的 |
 |---|---|---|---|---|
-| 英文 | Tiny Shakespeare（1,115,394 字节，公版） | debug 4 层/4 头/128 维/block 128，约 0.81M 参数 | 预训练 3000 步 + 合成 SFT 300 步 | 主验证：初始 loss ≈ 4.22（`ln 68`），最终 val loss 目标 < 2.2（参考结果 best val 1.9539） |
+| 英文 | Tiny Shakespeare（1,115,394 字节，公版） | debug 4 层/4 头/128 维/block 128，约 0.81M 参数 | 预训练 3000 步 + 合成 SFT 300 步 | 主验证：初始 loss ≈ 4.22（`ln 68`），最终 val loss 目标 < 2.2（参考结果 best val 1.9617） |
 | 中文 | Project Gutenberg 公版中文书（默认 6 本；当前 demo 用单本 23950） | 同上 debug 配置（当前 V=5,375） | 预训练 500–1000 步 + 合成 SFT 300 步 | 证明中英文共用一套代码/配置/指标框架；初始 loss ≈ `ln(词表)`（参考结果 8.6087），**只看相对下降**，不套用英文阈值 |
 | 公开 SFT | `shibing624/alpaca-zh` 采样 500–1000 条 | 接在中文预训练权重后 | 150–300 步 smoke | 证明真实公开指令数据的导入路径可用；**CC BY-NC 4.0，仅研究，只缓存不提交** |
 
-> 当前参考结果：英文 debug 预训练 best val **1.9539**（test PPL 7.3347）、中文 debug 预训练 best val **5.0775**（test PPL 175.16）；合成 SFT 的 test 指标很弱（exact_match=0，英文空回答率 0.32、中文 0.64），只证明管道跑通。完整结果、run_id 与耗时见第 27 章。
+> 当前参考结果：英文 debug 预训练 best val **1.9617**（test PPL 7.1938）、中文 debug 预训练 best val **5.0805**（test PPL 170.81）；合成 SFT 的 test 指标很弱（exact_match=0，英文空回答率 0.00/char_F1 0.260、中文 0.36），只证明管道跑通。完整结果、run_id 与耗时见第 27 章。
 
 
 ---
@@ -325,7 +325,7 @@ python -c "import torch; print(torch.__version__)"
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-参考结果：`.\.venv\Scripts\python.exe -m unittest discover -s tests -v` → **Ran 501 tests in ~60s, OK**（以实际运行为准；模块清单见 D.1）。
+参考结果：`.\.venv\Scripts\python.exe -m unittest discover -s tests -v` → **Ran 604 tests in ~135s, OK**（本机带 torch；干净副本 555 tests OK/57 skip，以实际运行为准；模块清单见 D.1）。
 
 
 ### 4.6 为什么有 `_bootstrap.py`
@@ -342,7 +342,7 @@ python -c "import torch; print(torch.__version__)"
 
 ## 5. 快速开始：英文 demo（从数据到对话）
 
-> 本章是**动手章节**：按顺序敲命令即可，每条命令都给出“你应该看到什么”和“为什么”。本机 CPU 的实测结果与耗时见第 27 章（英文 3000 步约 287 秒、中文 1000 步约 111 秒），你可以用实际输出对照。
+> 本章是**动手章节**：按顺序敲命令即可，每条命令都给出“你应该看到什么”和“为什么”。本机 CPU 的实测结果与耗时见第 27 章（英文 3000 步约 925 秒、中文 1000 步约 541 秒），你可以用实际输出对照。
 
 ### 5.1 第 0 步：确认解释器与目录
 
@@ -467,16 +467,16 @@ next-token top-k:
 [20/3000] ...
 [eval] step=200 val_loss=... ppl=... best=...
 ...
-[eval] step=3000 val_loss=1.95388 ppl=7.0560 best=1.95388
-[done] best_val=1.9539 best_step=3000 elapsed=4m47s
+[eval] step=3000 val_loss=1.96169 ppl=7.0560 best=1.96169
+[done] best_val=1.9617 best_step=3000 elapsed=4m47s
 ```
 
 | 指标 | 参考结果（demo-en-pretrain） |
 |---|---|
 | 初始 loss | 4.2707（期望 ln 68=4.2195，偏差 0.051，正常） |
-| best val loss / step | **1.95388 @ step 3000**（未早停，val 仍在改善） |
-| 最终 train loss | 1.9910 |
-| test 评估 | loss 1.99261 / PPL 7.3347 / BPC 2.8747（20,480 tokens） |
+| best val loss / step | **1.96169 @ step 3000**（未早停，val 仍在改善） |
+| 最终 train loss | 1.9866 |
+| test 评估 | loss 1.97322 / PPL 7.1938 / BPC 2.8468（20,480 tokens） |
 | 总耗时 / 吞吐 | **286.9 秒（约 4m47s）/ 约 10.7k tokens/s**（CPU） |
 | 3000 步样本（`samples.jsonl` 最后一条） | 见下 |
 
@@ -537,7 +537,7 @@ I call, un, h
 - `sft_debug_en`：300 步、lr 1e-4、warmup 20、每 50 步评估 20 个 batch、patience 5、每 10 步打印、混合 **15% 预训练 batch**（防止灾难性遗忘）。
 - 产物：`runs/sft-en/best.pt`、`last.pt`、`metrics.csv`（答案部分 loss 的 val）、`training_report.json` 等；SFT 预设 `sample_prompt=""`，所以默认不生成 samples。
 
-**参考结果（run_id `demo-en-sft`，300 步）：** 初始 answer-loss 10.2312（注意：SFT 初始 loss **不是** `ln(V)`——模型从“续写”切到“问答”时一开始非常困惑，所以可能远高于 `ln 68`）→ 最终 train 2.1713、best val **2.08684 @ step 300**、耗时 21.6 秒、未早停。test（25 条）：answer_loss 2.2103 / PPL 9.118、empty_rate **0.32**、exact_match **0**、char_f1 **0.120**、repetition_rate 0.0018。
+**参考结果（run_id `demo-en-sft`，300 步）：** 初始 answer-loss 5.0208（注意：SFT 初始 loss **不是** `ln(V)`——模型从“续写”切到“问答”时一开始非常困惑，所以可能远高于 `ln 68`）→ 最终 train 2.1729、best val **2.17955 @ step 300**、耗时 317.8 秒、未早停。test（25 条）：answer_loss 2.2573 / PPL 9.557、empty_rate **0.00**、exact_match **0**、char_f1 **0.260**、repetition_rate 0。
 
 **这组数字说明 SFT 管道跑通了（loss 明显下降、格式能生成），但不代表模型会问答**：exact_match=0、32% 回答为空，正是“0.8M 字符级模型 + 500 条模板数据”的能力上限（第 12.5 节）。
 
@@ -676,9 +676,9 @@ $py = ".\.venv\Scripts\python.exe"
 | 指标 | 实测值 |
 |---|---|
 | 词表 V / 初始 loss | 5,375 / **8.6087**（期望 `ln 5375 = 8.5895`，偏差 0.019，正常） |
-| best val loss / step | **5.0775 @ step 1000**（未早停） |
+| best val loss / step | **5.0805 @ step 1000**（未早停） |
 | 最终 train loss | 4.5924（相对初始下降约 46.7%） |
-| test 评估 | loss 5.16572 / **PPL 175.16** / BPC 7.4526（20,480 tokens） |
+| test 评估 | loss 5.14058 / **PPL 170.81** / BPC 7.4163（20,480 tokens） |
 | 耗时 / 吞吐 | **110.7 秒 / 约 9.37k tokens/s**（CPU） |
 | 1000 步样本（`samples.jsonl` 最后一条） | 见下 |
 
@@ -703,7 +703,7 @@ $py = ".\.venv\Scripts\python.exe"
 
 `prepare_sft.py --source synthetic_zh` 默认会检查中文预训练 tokenizer 覆盖率：SFT 词表必须与预训练词表一致（否则同一份 checkpoint 里字符 id 的含义会错位）。`sft_debug_zh` 的 `pretrain_data_dir` 默认是 `data/zh_gutenberg`，混合 15% 中文预训练 batch。若覆盖率很低（繁体词表 vs 简体 SFT），按 6.1 的 `--vocab_extra` 流程先用 SFT **train** 文本补词表，再重新 prepare/prepare_sft。
 
-**参考结果（run_id `demo-zh-sft`，300 步）：** 初始 answer-loss 10.8562 → 最终 train 4.3619、best val **5.64713 @ step 300**、耗时 30.0 秒、未早停；test（25 条）：answer_loss 5.4923 / PPL 242.8、char_f1 **0.04**、empty_rate **0.64**、exact_match 0、repetition_rate 0。**对比：中文预训练样本（6.2 节）能写出很像文言的片段，但 300 步合成 SFT 后模型 64% 的回答是空的**——管道跑通 ≠ 会问答，原因见 12.5。
+**参考结果（run_id `demo-zh-sft`，300 步）：** 初始 answer-loss 10.3912 → 最终 train 4.9622、best val **5.5288 @ step 300**、耗时 147.0 秒、未早停；test（25 条）：answer_loss 5.28734 / PPL 197.82、char_f1 **0.02**、empty_rate **0.36**、exact_match 0、repetition_rate 0。**对比：中文预训练样本（6.2 节）能写出很像文言的片段，但 300 步合成 SFT 后模型 36% 的回答是空的**——管道跑通 ≠ 会问答，原因见 12.5。
 
 ### 6.4 中文评估与对话
 
@@ -1108,7 +1108,7 @@ loss = mean_{所有有效位置} cross_entropy(logits[t], targets[t])
 - 字符级、0.81M 参数、英文 1MB 语料 ≈ 40 小时 CPU 训练能学会“像莎士比亚的拼写和句式”，**不能回答问题**；
 - 中文 0.8M 参数 + 几本公版书，能学会“像古白话/小说”的字词搭配，输出常出现古文腔、错别字、重复；
 - SFT 只是把“问答格式”教给它：在 500 条合成数据上，模型会背下模板和常见答案；换未见过的问法就容易答偏；
-- 10M 配置是“方法可行性”的参考：本机用 CPU 完整跑过一次 5000 步预训练（best val 1.4052，见 10.10），但**没有 10M 的 SFT/评估结果**，不要外推为通用能力。
+- 10M 配置是“方法可行性”的参考：本机用 CPU 完整跑过一次 5000 步预训练（best val 1.4052，见 10.10），SFT 跑到 1000 步早停 + 20 样本 test 冒烟（best val 1.3632、answer PPL 6.06），**没有跑满 2000 步上限/正式终评**，不要外推为通用能力。
 
 ---
 
@@ -1258,10 +1258,13 @@ else:
 ```
 
 - 预期：`observe.py` 打印 `params=10,746,240`（英文 V=68；中文 V=5,375 时约 12,784,128，见 9.4）；冒烟训练初始 loss ≈4.22、loss 有限、正常写出 `runs/smoke-en-10m/`；
-- **本机实际结果**：`runs/pretrain_20261116_101424` 是 `en_10m`（6L/6H/384D、block 256、batch 32）的完整 5000 步 CPU 预训练，耗时约 14 小时，best val **1.4052 @ step 2750**，最终 train loss 0.9428；**未做 test 评估，也未做 10M 的 SFT**；
+- **本机实际结果**：`runs/pretrain_20261116_101424` 是 `en_10m`（6L/6H/384D、block 256、batch 32）的完整 5000 步 CPU 预训练，耗时约 14 小时，best val **1.4052 @ step 2750**，最终 train loss 0.9428；**未做该预训练模型的 test 终评**；
 - `zh_10m` 尚未训练：10M 的中文词表更大，参数量约 12.78M（本机当前 V=5,375）；5000 步、batch 32、block 256 的训练成本与上面英文 10M 同量级；
 - 换到 GPU 机器时：装 CUDA 版 PyTorch → `--device auto`（自动 cuda）→ 建议 `--dtype auto`（bf16）；显存不够就 `--batch_size 8 --grad_accum_steps 4` 保持有效 batch，或者降 `--block_size`；
-- 训练时长/显存估算公式：每步 token 数 = `batch_size × block_size × grad_accum_steps`；总 token ≈ `max_steps × 每步 token`；用目标机器实测的 tokens/s 相除即得量级。**具体数字必须实测**——上面的 1.4052 只代表这一次英文 10M 预训练，不能当成通用“10M 效果”。
+- **10M SFT（2026-12-02）**：从 `runs/pretrain_20261116_101424/best.pt` 初始化，数据 `data/sft_demo_en`，沿用 `sft_10m`（batch 16、block 256、lr 1e-4、warmup 100、patience 5），`max_steps=2000`；在 1000 步按 patience 早停（best val **1.3632 @ 500**），续跑段约 64 分钟、累计约 83 分钟；产物 `runs/tenm-sft-demo2/{best,last}.pt`（各约 124MB）；
+- **10M SFT 的 test**（4 batch / 20 样本 / 32 new tokens，种子 1）：answer_loss **1.8011**、PPL **6.06**、empty_rate **0.45**、exact_match **0**、char_F1 **0.143**、repetition **0**、EOS **1.00**；3 seed（1/2/3）聚合：loss **1.805±0.039**、PPL **6.08±0.24**、empty **0.417±0.024**、char_F1 **0.189±0.032**、EOS **0.933±0.062**。这是 20 样本冒烟，不构成质量结论；
+- **为什么停在 1000 步**：val 在 500 步后不再改善，patience=5 触发早停；这是配置内的正常终止，不是人为截断。实测约 5.2 s/步（12 线程 CPU），若跑满 2000 步约 2.8 小时；
+- 训练时长/显存估算公式：每步 token 数 = `batch_size × block_size × grad_accum_steps`；总 token ≈ `max_steps × 每步 token`；用目标机器实测的 tokens/s 相除即得量级。**具体数字必须实测**——上面的 1.4052/1.3632 只代表这两次运行，不能当成通用“10M 效果”。
 
 ---
 
@@ -1521,19 +1524,19 @@ SFT 评估分两部分：
 # 英文（checkpoint: runs/demo-en-sft/best.pt）
 $ python chat.py --checkpoint runs/demo-en-sft/best.pt --prompt "What is the capital of France?"
 [chat] stage=sft device=cpu
-A: $
+A: seama
 
 $ python chat.py --checkpoint runs/demo-en-sft/best.pt --prompt "Hello"
 [chat] stage=sft device=cpu
-A: he pinsedan.s'aind aming anoud bit frims
+A: seare
 
-$ python chat.py --checkpoint runs/demo-en-sft/best.pt --prompt "What is 2+2?"
+$ python chat.py --checkpoint runs/demo-en-sft/best.pt --prompt "What is two plus two?"
 [chat] stage=sft device=cpu
-A: $
+A: se-pi
 
 $ python chat.py --checkpoint runs/demo-en-sft/best.pt --prompt "Tell me a joke"
 [chat] stage=sft device=cpu
-A: he pinsitan.--a--poomin
+A: sear
 
 # 中文（checkpoint: runs/demo-zh-sft/best.pt）
 $ python chat.py --checkpoint runs/demo-zh-sft/best.pt --prompt "中国的首都是什么？"
@@ -1545,7 +1548,7 @@ $ python chat.py --checkpoint runs/demo-zh-sft/best.pt --prompt "你好"
 A:
 ```
 
-**怎么读这些结果（不要美化）：** 这正是 test 指标 `empty_rate=0.32`（英文）/ `0.64`（中文）的来源——模型要么输出 `$`/零星字符，要么直接空回答；英文偶尔吐出“像英文词”的乱码。它说明**管道通了、SFT 训练确实改变了输出分布**，但**完全不是可用助手**。对比：中文**预训练**样本（未 SFT，第 6.2 节）能写出很像文言的片段；而 300 步合成 SFT 后，模型反而更容易输出空回答——这是小模型 + 小数据的典型现象，如实记录，不夸大。
+**怎么读这些结果（不要美化）：** 英文 SFT 已不再空回答（test empty 0.00），但仍会输出 `seama`/`se-pi` 这类“像英文词”的乱码，char_F1 只有 0.260；中文仍会空回答（test empty 0.36）。它说明**管道通了、SFT 训练确实改变了输出分布**，但**完全不是可用助手**。对比：中文**预训练**样本（未 SFT，第 6.2 节）能写出很像文言的片段；而 300 步合成 SFT 后反而更容易空回答——这是小模型 + 小数据的典型现象，如实记录，不夸大。
 
 ### 13.4 局限与注意事项
 
@@ -1650,6 +1653,7 @@ MiniGPT 控制面板: http://127.0.0.1:8000/
 | 参数 | 默认 | 说明 |
 |---|---|---|
 | `--host` | `127.0.0.1`（可用 `MINIGPT_WEB_HOST` 覆盖） | 监听地址；`0.0.0.0` = 所有网卡 |
+| `--allow-host` | 空（仅回环） | 额外允许的 Host/Origin 主机名（可重复；域名/反代访问时必需） |
 | `--port` | `8000`（`MINIGPT_WEB_PORT`） | 被占用时换端口或 `--port 0` 让系统分配随机端口 |
 | `--runs-dir` | `runs` | 运行产物目录（可以指向挂载的网络目录，只读也能查看已有） |
 | `--web-dir` | `web` | 前端静态资源目录 |
@@ -1663,9 +1667,9 @@ MiniGPT 控制面板: http://127.0.0.1:8000/
 
 ### 15.2 界面（按流水线阶段分页签）
 
-前端是**原生 ESM + SPA**：不经过 Node 构建。顶层导航按流水线阶段拆成六个页签：
-`#/data`（数据）、`#/pretrain`（预训练）、`#/sft`（SFT）、`#/eval`（评测）、`#/generate`（生成可视化）、`#/export`（导出）。
-预训练与 SFT 共用一个训练工作区（页面内部按阶段过滤预设和运行）；`#/dashboard` 旧书签会自动重定向到 `#/pretrain`，`?run=` 深链保留。
+前端是**原生 ESM + SPA**：不经过 Node 构建。顶层导航按流水线阶段拆成八个视图：
+`#/projects`（项目）、`#/data`（数据）、`#/pretrain`（预训练）、`#/sft`（SFT）、`#/eval`（评测）、`#/generate`（生成可视化）、`#/compare`（对比）、`#/export`（导出）。
+预训练与 SFT 共用一个训练工作区（页面内部按阶段过滤预设和运行）；`?run=` 深链保留。
 
 | 页签 | 内容 | 你会用它做什么 |
 |---|---|---|
@@ -1695,9 +1699,9 @@ MiniGPT 控制面板: http://127.0.0.1:8000/
 
 - 训练工作区**每 1 秒**自动刷新健康状态、任务列表、运行列表和当前 run 的曲线/事件/样本；勾选“暂停刷新”可冻结画面；
 - 任务生命周期是**原子操作**：`新建任务` 只写 `runs/<id>/resolved_config.json` + `status.json(status=created)`，不启动进程；`启动任务` 对选中任务拉起子进程（有 `last.pt` 时自动 `--resume`）；`停止任务` 只停本服务启动的进程；`删除任务` 会删除 `runs/<id>/` 全部文件（不可恢复）；
-- 任务卡住（进程已死但 `status.json` 仍写 running、心跳超过 60 秒）时，删除按钮会改用 `DELETE /api/v1/runs/<id>?force=1` 强制删除；心跳仍在更新的运行即使 force 也会被拒绝，避免删掉正在训练的数据；
+- 任务卡住（进程已死但 `status.json` 仍写 running、心跳超过 60 秒）时，删除按钮会改用 `DELETE /api/v1/runs/<id>?force=1` 强制删除；心跳仍在更新的运行即使 force 也会被拒绝；心跳过期但 `status.pid` 仍存活（外部 CLI 训练只是长时间没写心跳）同样拒绝，避免删掉正在训练的数据；
 - 切换“预训练 / SFT”页签时，预设下拉与运行下拉只显示该阶段的条目；`?run=` 指向别的阶段时不会串页；
-- 数据/评测/导出三个页签是**只读视图**：只扫描文件，不启动任何任务（重新准备/评估/导出仍用对应 CLI）；
+- 数据/导出页签是**只读视图**：只扫描文件，不启动任何任务；评测页可以**发起评估**（`POST /api/v1/evaluate` 拉起 `evaluate.py` 子进程并轮询状态），也保留只读的报告浏览；重新准备/导出仍用对应 CLI；
 - 生成视图用**流式端点** `POST /api/v1/inference/stream`：独立 PyTorch 子进程逐 token 输出 NDJSON，后端逐行转发，前端边收边画；看板后端本身仍只使用标准库；
 - 数据/评测/导出/生成四类视图都是**固定视口 + 面板内部滚动**，内容再多页面也不会变成一长条；
 - 连接中断的判定：连续 3 次刷新失败（约 3 秒）或超过 8 秒没有成功刷新，顶栏显示“连接中断”并停止后续请求；run 状态是 running 但 `status.json` 的 `updated_at` 超过 60 秒没更新，显示“训练心跳过期”（说明训练进程可能卡住/被 kill）；
@@ -1787,6 +1791,15 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/configs/validat
 | GET | `/api/v1/evaluations/<run_id>[?eval=eval_test&limit=<n>]` | 单个评测详情：完整报告、predictions 头部、能力边界草稿 | limit 默认 50，最大 500 |
 | GET | `/api/v1/exports` | 扫描 `dist/` 的 Bundle（格式版本、参数量、文件数、大小、zip） | 只读，以 `MANIFEST.json` 为准 |
 | GET | `/api/v1/exports/<name>` | 单个导出包详情：MANIFEST 文件清单 + sha256、config、模型卡 | |
+| GET | `/api/v1/projects` | 列出项目（成员权威在 `projects/<id>/project.json`） | 只读 |
+| GET | `/api/v1/projects/<id>` | 项目详情 | 404 不存在 |
+| POST | `/api/v1/projects/<id>/runs` | 把某个 run 挂入项目（body: `run_id`） | 404 run/项目不存在 |
+| POST | `/api/v1/runs/<id>/resume` | **一键续训**：复用冻结配置，以 `--resume auto` 重新拉起 | 缺 `last.*` 时报错；重复 resume 由进程生命周期判定 |
+| GET | `/api/v1/compare?runs=a,b` | 多 run 指标对比（最多 8 个） | |
+| POST | `/api/v1/evaluate` | 在面板内启动评估子进程 | 202 |
+| GET | `/api/v1/evaluate/status?run_id=<id>` | 评估状态（内存优先，重启后回退 `eval_status.json`） | |
+| POST | `/api/v1/inference/compare` | 同一 prompt + 多组采样参数串行对比（≤4 组） | body 可带 `request_id` 供取消 |
+| POST | `/api/v1/inference/compare/cancel` | 取消正在执行的参数对比（跳过未开始的组） | body: `request_id` |
 
 > 注意：`/runs/<id>/console` 是**实现额外提供**的便捷接口（`CONSTRUCTION.md` §7.6 的清单里没有它）；其余路径与合同一致。
 
@@ -2048,7 +2061,7 @@ python D:\deploy\MiniGPT\pretrain.py --preset debug_en --data_dir D:\data\shakes
 
 ### 17.8 配置校验规则（写配置前先看）
 
-`Config.validate()` 会检查：`stage ∈ {pretrain,sft}`；`backend_type ∈ {torch,pure}`；`device ∈ {auto,cpu,cuda}`；`dtype ∈ {auto,float32,bfloat16,float16}`；维度为正且 `n_embd % n_head == 0`；`block_size/batch_size/grad_accum_steps/max_steps/eval_interval/eval_iters/save_interval/log_interval > 0`；`warmup_steps/patience >= 0`；`dropout ∈ [0,1)`；切分比例 ∈ [0,1) 且 `val+test < 1`；`pretrain_mix_ratio ∈ [0,1]`；`lr > 0`、`min_lr >= 0`；`top_p ∈ (0,1]`；`temperature/top_k/max_new_tokens >= 0`；`max_jobs/web_port > 0`；`run_name` 只能是纯目录名（不含路径分隔符/`..`）。
+`Config.validate()` 会检查：所有浮点字段必须是**有限值**（`NaN`/`Inf` 直接拒绝，否则能绕过 `<= / >=` 比较）；`stage ∈ {pretrain,sft}`；`backend_type ∈ {torch,pure}`；`device ∈ {auto,cpu,cuda}`；`dtype ∈ {auto,float32,bfloat16,float16}`；维度为正且 `n_embd % n_head == 0`；`block_size/batch_size/grad_accum_steps/max_steps/eval_interval/eval_iters/save_interval/log_interval > 0`；`warmup_steps/patience >= 0`；`dropout ∈ [0,1)`；切分比例 ∈ [0,1) 且 `val+test < 1`；`pretrain_mix_ratio ∈ [0,1]`；`lr > 0`、`min_lr >= 0`；`top_p ∈ (0,1]`；`temperature/top_k/max_new_tokens >= 0`；`max_jobs/web_port > 0`；`run_name` 只能是纯目录名（不含路径分隔符/`..`）。
 
 ---
 
@@ -2074,6 +2087,21 @@ python D:\deploy\MiniGPT\pretrain.py --preset debug_en --data_dir D:\data\shakes
 - **无鉴权**：只建议在可信内网使用；暴露前先确认没有公网入站；
 - `--runs-dir` 可以指向网络共享（SMB/NFS）的 `runs/`，看板只读，训练机写入即可远程查看。
 
+**Host/Origin 白名单（重要）**：看板默认只接受 `127.0.0.1` / `localhost` / `::1` 的 Host，以防 DNS rebinding。
+
+- `--host 0.0.0.0` 时自动放行**任意 IP 字面量**（如 `http://192.168.1.5:8000/`），域名仍需显式加白；
+- 用域名或反向代理访问时，必须把域名加入白名单（可重复）：
+
+```powershell
+dashboard.py --host 0.0.0.0 --allow-host minigpt.internal
+dashboard.py --host 0.0.0.0 --allow-host minigpt.internal --allow-host gpt.lab.local
+```
+
+- 也可以写在配置/环境变量：`MINIGPT_WEB_ALLOW_HOSTS=minigpt.internal,gpt.lab.local`（逗号分隔）；
+- 不在白名单里的 Host/Origin 会得到 `403 Host 不被允许`，这是预期行为而不是服务坏了。
+
+Bundle 自带的 `serve.py` 同样规则：`python serve.py --host 0.0.0.0 --allow-host <域名>`；POST 还要求 `Content-Type: application/json`。
+
 ### 18.3 反向代理（Nginx 示例，带基础鉴权）
 
 ```nginx
@@ -2092,6 +2120,8 @@ server {
 ```
 
 看板 API 是纯 HTTP/JSON、无 CORS/WebSocket 依赖，普通反向代理即可；前端轮询 1 秒一次，注意代理超时不要小于几秒。
+
+反代把 `Host` 改成自己的域名（`proxy_set_header Host $host`），因此必须同时启动 `--allow-host minigpt.internal`，否则所有请求都会被 403 拦下（这是 18.2 白名单机制的必然结果）。
 
 ### 18.4 Docker 示例（看板容器可以没有 PyTorch）
 
@@ -2142,7 +2172,7 @@ python sft.py --preset sft_10m --init_from runs/en10m-pretrain/best.pt --run_nam
 
 - 显存不够时用 `--batch_size 16 --grad_accum_steps 2`（有效 batch 不变）或降低 `--block_size`；
 - 训练时长/显存**必须实测**：用目标机器跑 10–20 步，测 tokens/s，再按 `总token ≈ max_steps × batch_size × block_size × grad_accum_steps` 估算；
-- 本机（i5-13400F / 无可用 GPU）只验证过 2–3 步冒烟（第 10.10 节），**没有 10M 全量训练结果**。
+- 本机（i5-13400F / 无可用 GPU）完成了 10M 预训练 5000 步与 SFT 1000 步早停（第 10.10 节），**没有跑满 2000 步上限/正式终评**。
 
 ### 18.7 长时间训练的建议
 
@@ -2289,11 +2319,11 @@ class MarkerCallback:
 | run_id | 阶段 / 关键配置 | 目的 | 结果（best val / test 指标） | 耗时 | 结论 |
 |---|---|---|---|---|---|
 | `demo-en-pretrain-mini` | pretrain mini：block 64、batch 4、200 步 | 英文门禁 | PASS；initial 4.2586、loss drop 1.6805、grad 1.02–22.09 | 9.1s | 管线正确，可开正式训练 |
-| `demo-en-pretrain` | pretrain `debug_en`：4/4/128、3000 步 | 英文主 demo | best val **1.95388@3000**；test loss 1.99261 / PPL 7.3347 / BPC 2.8747 | 286.9s | 英文预训练达标（目标 <2.2） |
-| `demo-en-sft` | SFT `sft_debug_en`：300 步、合成 450 条、混合 0.15 | 英文 SFT 管线 | best val 2.08684；test answer-loss 2.2103 / PPL 9.118 / F1 0.120 / empty 0.32 / exact 0 | 21.6s | 管道通、**效果很弱** |
+| `demo-en-pretrain` | pretrain `debug_en`：4/4/128、3000 步 | 英文主 demo | best val **1.96169@3000**；test loss 1.97322 / PPL 7.1938 / BPC 2.8468 | 925.1s | 英文预训练达标（目标 <2.2） |
+| `demo-en-sft` | SFT `sft_debug_en`：300 步、合成 450 条、混合 0.15 | 英文 SFT 管线 | best val 2.17955；test answer-loss 2.2573 / PPL 9.557 / F1 0.260 / empty 0.00 / exact 0 | 317.8s | 管道通、**效果很弱** |
 | `demo-zh-pretrain-mini` | pretrain mini：block 64、batch 4、200 步 | 中文门禁 | PASS；initial 8.5927、loss drop 2.8010、grad 0.82–4.12 | 9.5s | 中文管线正确 |
-| `demo-zh-pretrain` | pretrain `debug_zh`：1000 步、`--books 23950`、V=5375 | 中文主 demo | best val **5.07750@1000**；test loss 5.16572 / PPL 175.16 / BPC 7.4526 | 110.7s | 中文预训练相对下降明显（8.61→5.08） |
-| `demo-zh-sft` | SFT `sft_debug_zh`：300 步、合成 450 条 | 中文 SFT 管线 | best val 5.64713；test answer-loss 5.4923 / PPL 242.8 / F1 0.04 / empty 0.64 / exact 0 | 30.0s | 管道通、**效果很弱** |
+| `demo-zh-pretrain` | pretrain `debug_zh`：1000 步、`--books 23950`、V=5375 | 中文主 demo | best val **5.08054@1000**；test loss 5.14058 / PPL 170.81 / BPC 7.4163 | 540.9s | 中文预训练相对下降明显（8.61→5.08） |
+| `demo-zh-sft` | SFT `sft_debug_zh`：300 步、合成 450 条 | 中文 SFT 管线 | best val 5.5288；test answer-loss 5.28734 / PPL 197.82 / F1 0.02 / empty 0.36 / exact 0 | 147.0s | 管道通、**效果很弱** |
 | `demo-zh-alpaca-sft` | SFT：200 步、alpaca-zh 720/40/40 | 公开数据导入路径 | best val 6.76340；test answer-loss 6.8444 / PPL 938.6 / F1 0.065 / empty 0 | 20.5s | 导入路径通、效果不可用 |
 
 > 注意：这些运行使用的数据/步数不同（如 mini 与完整、合成与公开），**不要把它们当单变量对照去比较大小**；单变量实验请在相同数据、相同 seed、相同结构下只改一个字段（20.2 检查表）。
@@ -2623,11 +2653,11 @@ foreach ($seed in 1337, 1338, 1339) {
 
 **`observe.py`**：`--checkpoint`（可选）、`--preset debug_en`、`--data_dir`、`--prompt`、`--attention`、`--top_k 5`、`--layer 0`、`--head 0`、`--device auto`、`--seed 1337`。
 
-**`dashboard.py`**：`--host`、`--port`（0=随机）、`--runs-dir`、`--web-dir`、`--configs-dir`、`--project-root`、`--max-jobs`、`--python`、`--verbose`。
+**`dashboard.py`**：`--host`、`--allow-host`（可重复，域名/反代访问必需）、`--port`（0=随机）、`--runs-dir`、`--web-dir`、`--configs-dir`、`--project-root`、`--max-jobs`、`--python`、`--verbose`。
 
 **`scripts/build_demo_data.py`**：`--out-dir`（默认项目 `data/`）。
 
-**测试**：`.\.venv\Scripts\python.exe -m unittest discover -s tests -v`。
+**测试**：`.\.venv\Scripts\python.exe -m unittest discover -s tests -v`。构建/开发工具：`python -m pip wheel . --no-deps --no-build-isolation`（wheel 安装冒烟已纳入测试）、`python scripts/lock_requirements.py`（重建带哈希的 lock）、`python scripts/clean_tmp.py --yes`（回收 `.tmp/`、`build/`、`*.egg-info/`、`__pycache__/`）。
 
 ### A.4 常用命令组合
 
@@ -2908,7 +2938,7 @@ SFT mini-run：`run_id`、`run_dir`、`passed`、`initial_loss`、`final_train_l
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-**参考结果：`Ran 501 tests in ~60s, OK`（以实际运行为准）。** 模块清单见下方表格。
+**参考结果：`Ran 604 tests in ~135s, OK`（本机带 torch；干净副本 555 tests OK/57 skip）。** 模块清单见下方表格。
 
 | 测试模块 | 覆盖 |
 |---|---|
@@ -2930,7 +2960,7 @@ SFT mini-run：`run_id`、`run_dir`、`passed`、`initial_loss`、`final_train_l
 | `test_bundle.py` | 导出小 checkpoint、`weights.f32`/`pure/` 子集、`--verify`、torch/pure 双引擎贪心一致、屏蔽 torch 后 `auto` 回退 pure |
 | `test_visualize.py` | 生成 trace、注意力/隐状态摘要、单文件 HTML 无外部资源 |
 | `test_stream.py` | 采样 trace 的过滤阶段/抽签区间/贪心分支、`iter_trace` 增量事件与固定前缀、`prefix_token_ids`/`seed` 校验、流式端点 NDJSON 转发、客户端断开后 worker 回收 |
-| `test_spa.py` | ESM/SPA 静态接线、六阶段路由与只读视图、固定视口布局断言、生成接口参数校验与子进程分派 |
+| `test_spa.py` | ESM/SPA 静态接线、八视图路由与只读视图、固定视口布局断言、生成接口参数校验与子进程分派 |
 | `test_stages.py` | 数据/评测/导出只读扫描：数据集列表与详情、语料预览、评测指标与预测/边界、导出 MANIFEST、路径穿越拒绝、`DashboardApp` 默认目录 |
 | `test_pure_tensor.py` | 自研张量：广播/矩阵乘/softmax/layer_norm/GELU/embedding/cross_entropy 的数值与中心差分梯度、形状校验、`no_grad` |
 | `test_pure_parity.py` | 纯 GPT 与 torch 对拍：logits/loss/全部参数梯度、贪心生成序列、真实 checkpoint 前向 |
@@ -2946,23 +2976,23 @@ SFT mini-run：`run_id`、`run_dir`、`passed`、`initial_loss`、`final_train_l
 
 | # | 验收项 | 证据（当前运行） | 状态 |
 |---|---|---|---|
-| A1 | 测试 | 501 tests OK（D.1，以实际运行为准） | ✅ |
+| A1 | 测试 | 604 tests OK（D.1；干净副本 555 tests/57 skip） | ✅ |
 | A2 | 英文数据 | `data/shakespeare_en/`：split 1,003,854/55,769/55,771、V=68、unk 全 0、`split_report.json` | ✅ |
 | A3 | 中文数据 | `data/zh_gutenberg/`：单本 23950、622,116 字符、V=5,375、split 559,904/31,105/31,107、unk 0.3311%/0.4468% | ✅ |
-| A4 | 英文训练 | `demo-en-pretrain`（best val 1.95388、test PPL 7.3347）+ `demo-en-sft` + `evaluate.py` + `chat.py` | ✅ |
-| A5 | 中文训练 | `demo-zh-pretrain`（best val 5.07750、test PPL 175.16）+ `demo-zh-sft` + 评估/对话 | ✅ |
+| A4 | 英文训练 | `demo-en-pretrain`（best val 1.96169、test PPL 7.1938）+ `demo-en-sft` + `evaluate.py` + `chat.py` | ✅ |
+| A5 | 中文训练 | `demo-zh-pretrain`（best val 5.08054、test PPL 170.81）+ `demo-zh-sft` + 评估/对话 | ✅ |
 | A6 | SFT 双数据 | en/zh 合成 SFT（450/25/25 各）+ Alpaca-ZH（720/40/40，200 步）均实际跑通 | ✅ |
 | A7 | 门禁/恢复 | `demo-en-pretrain-mini`、`demo-zh-pretrain-mini` 均 PASS；resume 由 `test_trainer`/`test_checkpoint` 验证 | ✅ |
 | A8 | 仪表盘 | `dashboard.py` 启停真实训练（`dash-job-test`/`dash-stop-test` 运行记录）、配置校验/保存、曲线/样本/门禁面板 | ✅ |
 | A9 | 截图 | `screenshots/`：`dashboard.png`（Edge headless，1680×1600）、`stage-data.png`（1680×1000）、`spa-generate.png`（内置浏览器，800×654，生成完成态） | ✅ |
 | A10 | 移植 | `test_portability`（异目录 CLI、无 torch 看板、checkpoint 移动）+ `test_dependencies`（路径/依赖扫描） | ✅ |
 | A11 | 文档 | 本 MANUAL + README（≤120 行）+ CONSTRUCTION 互链；命令已对照 `--help` 校验 | ✅ |
-| A12 | 10M 校验 | 参数核对：`observe --preset en_10m` → 10,746,240；中文 V=5,375 → 12,784,128；**英文 10M 已在本机 CPU 完整预训练 5000 步**（`runs/pretrain_20261116_101424`，best val 1.4052，约 14h）；10M 的 SFT/test 评估未做 | ✅（预训练）/未做 SFT |
+| A12 | 10M 校验 | 参数核对：`observe --preset en_10m` → 10,746,240；中文 V=5,375 → 12,784,128；**英文 10M 已在本机 CPU 完整预训练 5000 步**（`runs/pretrain_20261116_101424`，best val 1.4052，约 14h）；10M SFT 1000 步早停（best val 1.3632）+ 20 样本 test（PPL 6.06）+ 3-seed；未跑满 2000/正式终评未做 | ✅（预训练+SFT早停）/正式终评未做 |
 | A13 | 可扩展 | `ModelBackend` 协议、`TorchBackend`、registry、`--plugins`、`test_extensibility` | ✅ |
 | A14 | 可复现 | 数据确定性（固定 sha256/切分）、`run_config.json` 冻结配置、`seed_everything`/`eval_seed`、RNG 入 checkpoint | ✅ |
 | A15 | 可交换包 | `export.py` 生成 Bundle v1（含 torch-free `weights.f32`），从临时 cwd 运行、`--verify` 通过；torch/pure 双引擎贪心输出一致；不声称 transformers 兼容 | ✅ |
 | A16 | 生成可视化 | `chat.py --stream` 逐 token 概率/top-k；`visualize.py` 单文件 HTML（概率、注意力、隐状态）；两者都带采样过程 trace（T=1/温度/top-k/top-p/累积轴/u）；无外部资源 | ✅ |
-| A17 | SPA / 面板 | ESM 模块 + 六阶段 hash 路由（数据/预训练/SFT/评测/生成/导出，`#/dashboard` 兼容重定向）；生成视图经 `POST /api/v1/inference/stream` NDJSON 流式渲染；数据/评测/导出为只读扫描接口；看板后端不 import torch | ✅ |
+| A17 | SPA / 面板 | ESM 模块 + 八视图 hash 路由（项目/数据/预训练/SFT/评测/生成/对比/导出；预训练与 SFT 共用训练工作区）；生成视图经 `POST /api/v1/inference/stream` NDJSON 流式渲染；参数对比可服务端取消；数据/评测/导出为只读扫描接口；看板后端不 import torch | ✅ |
 | A18 | 纯后端 | `minigpt/pure/`：自研 Tensor/autograd/AdamW + 纯 GPT + `PureBackend` + `.mgckpt`；与 torch 对拍 tiny logits ~1e-17、真实 checkpoint logits 4.1e-6、梯度 ~1e-15、贪心生成一致；`--backend_type pure` 可训练 tiny 模型，`chat.py`/`evaluate.py` 按后缀分派；bundle 含 `weights.f32`，`run.py --engine pure` 无 torch 实测通过；CLI 闭环有测试 | ✅（A1–A4） |
 
 ### D.3 当前实现说明
@@ -2982,7 +3012,7 @@ SFT mini-run：`run_id`、`run_dir`、`passed`、`initial_loss`、`final_train_l
 
 ## 27. 附录 E：本机参考结果
 
-> 所有数字来自当前运行产物（`runs/` 下的 `training_report.json`、`evaluation.json`、`minirun_report.json`、`metrics.csv` 与 `screenshots/` 截图）。可用第 5–6 章命令 + 相同 seed 复核；**SFT 效果很弱；10M 只做过英文预训练，未做 10M 的 SFT/test 评估**，不要外推。
+> 所有数字来自当前运行产物（`runs/` 下的 `training_report.json`、`evaluation.json`、`minirun_report.json`、`metrics.csv` 与 `screenshots/` 截图）。可用第 5–6 章命令 + 相同 seed 复核；**SFT 效果很弱；10M 只做过英文预训练与 1000 步 SFT 早停/20 样本冒烟，未做正式终评**，不要外推。
 >
 > 说明：本机归档的 `runs/` 只有 `pretrain_20261116_101424`（`en_10m` 结构）、`pure-pre`、`pure-sft` 三个 run；下文出现的 `demo-*` 是历史参考案例（run 目录未随仓库归档），其指标与命令仍可用于对照复现。
 
@@ -3009,10 +3039,10 @@ SFT mini-run：`run_id`、`run_dir`、`passed`、`initial_loss`、`final_train_l
 | 指标 | 值 |
 |---|---|
 | 初始 loss | 4.2707 |
-| best val loss / step | **1.95388 @ 3000** |
-| 最终 train loss | 1.9910 |
-| test（20,480 tokens） | loss **1.99261** / PPL **7.3347** / BPC **2.8747** |
-| 耗时 / 吞吐 | **286.9 秒**（约 4m47s）/ 末行 **10,734.56 tokens/s** |
+| best val loss / step | **1.96169 @ 3000** |
+| 最终 train loss | 1.9866 |
+| test（20,480 tokens） | loss **1.97322** / PPL **7.1938** / BPC **2.8468** |
+| 耗时 / 吞吐 | **922.0 秒**（约 15m22s）/ 末行 **2,221.17 tokens/s** |
 | 早停 | 否（patience 10，best 在最后一步仍在改善） |
 
 训练中 `samples.jsonl` 最后一条（step 3000，`sample_prompt="ROMEO:"`）：
@@ -3030,10 +3060,10 @@ I call, un, h
 
 | 指标 | 值 |
 |---|---|
-| 初始 answer-loss | 10.2312（SFT 初始 loss 与 `ln(V)` 无关） |
-| 最终 train loss / best val | 2.1713 / **2.08684 @ 300** |
-| test（25 条） | answer_loss **2.21028** / PPL **9.118**；empty_rate **0.32**、exact_match **0**、char_f1 **0.120**、repetition_rate **0.0018** |
-| 耗时 | 21.6 秒；未早停 |
+| 初始 answer-loss | 5.0208（SFT 初始 loss 与 `ln(V)` 无关） |
+| 最终 train loss / best val | 2.1729 / **2.17955 @ 300** |
+| test（25 条） | answer_loss **2.2573** / PPL **9.557**；empty_rate **0.00**、exact_match **0**、char_f1 **0.260**、repetition_rate **0** |
+| 耗时 | 317.8 秒；未早停 |
 | 对话样例 | 见 13.3：多为 `$`/空/乱码 → **不可用助手** |
 
 ### E.5 中文数据（单本 23950 + vocab_extra）
@@ -3052,10 +3082,10 @@ I call, un, h
 | 指标 | 值 |
 |---|---|
 | 初始 loss | **8.6087**（期望 `ln 5375 = 8.5895`） |
-| best val / step | **5.07750 @ 1000**（相对初始下降约 41%） |
-| 最终 train loss | 4.5924 |
-| test（20,480 tokens） | loss **5.16572** / **PPL 175.16** / BPC **7.4526** |
-| 耗时 / 吞吐 | **110.7 秒** / 末行 **9,370.19 tokens/s** |
+| best val / step | **5.08054 @ 1000**（相对初始下降约 41%） |
+| 最终 train loss | 4.5757 |
+| test（20,480 tokens） | loss **5.14058** / **PPL 170.81** / BPC **7.4163** |
+| 耗时 / 吞吐 | **536.1 秒** / 末行 **1,910.21 tokens/s** |
 | 门禁 `demo-zh-pretrain-mini` | PASS；initial 8.5927（期望 8.5895，差 0.0031）、grad 0.822–4.121、drop 2.8010、9.5 秒 |
 
 训练中 `samples.jsonl` 最后一条（step 1000，`sample_prompt="三国演义："`，**文言风格明显**）：
@@ -3072,11 +3102,11 @@ I call, un, h
 
 | 指标 | 值 |
 |---|---|
-| 初始 answer-loss | 10.8562 |
-| 最终 train / best val | 4.3619 / **5.64713 @ 300** |
-| test（25 条） | answer_loss **5.4923** / PPL **242.80**；empty_rate **0.64**、char_f1 **0.04**、exact_match **0**、repetition_rate **0** |
-| 耗时 | 30.0 秒；未早停 |
-| 对比 | 预训练样本“像文言”（E.6），SFT 后 64% 回答为空 → 管道通、**效果很弱** |
+| 初始 answer-loss | 10.3912 |
+| 最终 train / best val | 4.9622 / **5.5288 @ 300** |
+| test（25 条） | answer_loss **5.28734** / PPL **197.82**；empty_rate **0.36**、char_f1 **0.02**、exact_match **0**、repetition_rate **0** |
+| 耗时 | 147.0 秒；未早停 |
+| 对比 | 预训练样本“像文言”（E.6），SFT 后 36% 回答为空 → 管道通、**效果很弱** |
 
 ### E.8 公开数据 SFT 200 步（`demo-zh-alpaca-sft`）
 
@@ -3104,9 +3134,9 @@ I call, un, h
 
 | 项 | 实测 |
 |---|---|
-| unittest | **Ran 501 tests in ~60s, OK**（以实际运行为准；模块见 D.1） |
+| unittest | **Ran 604 tests in ~135s, OK**（干净副本 555 tests/57 skip；模块见 D.1） |
 | 10M 参数核对 | 英文 `observe --preset en_10m`: **10,746,240**；中文 V=5,375 按公式 **12,784,128** |
-| 10M 训练 | 英文 `en_10m` 已在本机 CPU 完整预训练 5000 步：`runs/pretrain_20261116_101424`，best val **1.4052 @2750**、final train loss 0.9428、约 14h；未做 test 评估与 10M 的 SFT |
+| 10M 训练 | 英文 `en_10m` 已在本机 CPU 完整预训练 5000 步：`runs/pretrain_20261116_101424`，best val **1.4052 @2750**、final train loss 0.9428、约 14h；另做 1000 步 SFT 早停（`runs/tenm-sft-demo2`，best val 1.3632）与 20 样本 test 冒烟；未跑满 2000/正式终评未做 |
 
 ### E.11 可复现性
 
@@ -3135,6 +3165,7 @@ I call, un, h
 | `visualize.py` | `main` / `iter_trace` / `collect_trace` / `_sampling_with_tokens` / `build_html` | 生成过程：增量事件（Web 流式复用）与单文件 HTML（top-k、注意力条带/热图、hidden 摘要） |
 | `dashboard.py` | `main` / `build_parser` | 看板启动：解析参数 → `create_server` → `serve_forever` |
 | `scripts/build_demo_data.py` | 生成函数族 | 确定性生成 demo SFT + eval JSONL（纯标准库） |
+| `scripts/sft_data_qc.py` | 数据门禁 | 训练前检查空值/重复/group 泄漏/tokenizer 覆盖率 |
 
 ### 28.2 `minigpt/` 核心包（建议阅读顺序）
 
@@ -3298,6 +3329,11 @@ curl -X POST http://127.0.0.1:8000/api/generate \
 | `dist/minigpt-zh-sft` | `runs/demo-zh-sft/best.pt` | SFT | 约 10.6MB zip | 从临时 cwd 运行通过；`--verify` 通过；输出可能为空（SFT 弱，如实记录） |
 | `dist/minigpt-zh-pretrain` | `runs/demo-zh-pretrain/best.pt` | 预训练 | 约 10.6MB zip | 从临时 cwd 运行通过；`--verify` 通过；中文续写可读 |
 
+**2026-12-02 重建记录**：三个包都由本轮真实训练产物重新导出并通过 `--verify`——
+`runs/demo-en-pretrain`（3000 步，best val 1.9617）→ `runs/demo-en-sft`（300 步，best val 2.1796，test empty 0.00/char_F1 0.260）；
+`runs/demo-zh-pretrain`（1000 步，best val 5.0805）→ `runs/demo-zh-sft`（300 步，best val 5.5288，test empty 0.36/char_F1 0.02）。
+`python scripts/build_dist.py --check` 输出 `dist OK: 3 bundle(s) match root source`。
+
 验证命令：
 
 ```powershell
@@ -3416,7 +3452,7 @@ http://127.0.0.1:8000/#/export      导出（只读）
 | ④ 分支 | 同一 prompt 的多个生成分支：主路径、`#k 改选 x`、`#k 重抽 seed`；保留固定前缀，可切换对比、删除 |
 | ⑤ 输出 | prompt + 逐 token 着色文本（点击回看该步）、token 数、tok/s、前向耗时、seed、结束原因 |
 
-实时来源：`POST /api/v1/inference/stream` 返回 **NDJSON 流**（`status → meta → step ×N → final → done`，出错为 `error`），浏览器用 `fetch` + `ReadableStream` 逐行解析并立即渲染；点“停止”会中断连接，服务端随即杀掉推理子进程。
+实时来源：`POST /api/v1/inference/stream` 返回 **NDJSON 流**（`status → meta → step ×N → final → done`，出错为 `error`），浏览器用 `fetch` + `ReadableStream` 逐行解析并立即渲染；点“停止”会中断连接，服务端随即杀掉推理子进程。参数对比页的“停止对比”除了断开连接，还会调用 `POST /api/v1/inference/compare/cancel`，让服务端跳过尚未开始的参数组（否则只是浏览器不再等待，计算仍在后台继续）。
 
 分支语义：
 
@@ -3426,7 +3462,7 @@ http://127.0.0.1:8000/#/export      导出（只读）
 
 实现边界：
 
-- 前端模块：`web/app.js` 只做 ESM 入口，`web/js/dashboard.js`（训练工作区 + 阶段过滤 + 任务抽屉）、`web/js/generation.js`（生成视图）、`web/js/data.js`/`web/js/eval.js`/`web/js/export.js`（只读阶段视图）、`web/js/router.js`（六阶段 hash 路由）各司其职；
+- 前端模块：`web/app.js` 只做 ESM 入口，`web/js/dashboard.js`（训练工作区 + 阶段过滤 + 任务抽屉）、`web/js/generation.js`（生成视图）、`web/js/data.js`/`web/js/eval.js`/`web/js/export.js`（只读阶段视图）、`web/js/router.js`（八视图 hash 路由）各司其职；
 - 浏览器调用流式端点，看板后端把请求交给固定 PyTorch 子进程 `minigpt.web.inference_worker`，并逐行转发其 NDJSON；
 - 看板进程本身仍不 import torch；生成子进程按需加载 checkpoint；
 - 无外部前端依赖，Chart.js 仍从本地 vendor 加载，生成视图用原生 canvas 画注意力。
@@ -3561,3 +3597,229 @@ pure.load_state_dict({n: (tuple(v.shape), v.detach().reshape(-1).tolist())
 
 `tests/test_pure_tensor.py`（算子/广播/梯度检查）、`tests/test_pure_parity.py`（与 torch 的 logits/loss/梯度/贪心生成对拍）、`tests/test_pure_weights.py`（权重文件往返与损坏检测）；`tests/test_dependencies.py` 额外断言 `minigpt/pure/` 不导入 torch。
 
+### 31.11 生成控制与 dropout 的支持范围
+
+- `PureBackend.generate` / `generate_stream` 与 torch 后端**同签名**：支持 `repetition_penalty`、`no_repeat_ngram_size`、`stop_sequences`（多 token 停止序列命中时整段回退，不泄漏前缀）；看板/CLI 传这些参数不会再 `TypeError`。
+- 采样规则（温度、top-k 排名过滤、top-p、逆 CDF）全部委托 `minigpt/sampling.py`，与 torch 后端共用一份内核；top-k 按 **logit 排名**保留前 k 个再重归一，不会出现“logit 阈值当成概率阈值”导致的截断失效或全过滤。
+- 纯后端**不实现 dropout**：`--backend_type pure` 且 `dropout>0` 会在训练开始时显式报错（`PureBackend.build_model` 与 SFT 的 pure 分支），不会静默忽略；`pure_*` 预设已固定 `dropout=0`。用 torch checkpoint 做 pure **推理**不受影响（推理本来就不用 dropout）。
+
+
+## 32. 运维与发布：巡检、备份、验收、发布、回滚
+
+这一章面向“把项目跑在某个机器上并长期维护”的场景。所有命令都在仓库根目录执行，只依赖标准库（`release.py` 额外需要 `build` 包，见 32.5）。
+
+### 32.1 健康巡检 `scripts/healthcheck.py`
+
+```bash
+python scripts/healthcheck.py --runs-dir runs            # 人读报告；有告警时退出码 1
+python scripts/healthcheck.py --runs-dir runs --json     # 机器可读，接监控
+python scripts/healthcheck.py --runs-dir runs --stale-seconds 120 --min-free-gb 1
+```
+
+检查项：
+
+| 检查 | 触发条件 | 级别 |
+|---|---|---|
+| 任务卡死 | `status.status` 为 `running/starting`，心跳超过 `--stale-seconds` 且 PID 已不存在 | error |
+| 任务失败 | `status.status == "failed"` | error |
+| 缺少产物 | 已完成任务缺 `training_report.json` 或 `metrics.csv` | warn |
+| 最近失败 | 近 24 小时有失败任务 | warn |
+| 磁盘不足 | 所在盘剩余低于 `--min-free-gb`（默认 1GB） | warn |
+| 心跳过期但进程仍在 | 可能只是长评估；提示人工确认 | warn |
+
+退出码：`0` 无任何告警，`1` 有告警（warning 或 critical 都算），`2` 参数/路径错误。接告警时用退出码即可：
+
+```bash
+# Linux/macOS crontab，每 10 分钟
+*/10 * * * * cd /path/to/MiniGPT && python scripts/healthcheck.py --runs-dir runs --json >> runs/_perf/health.jsonl || echo "MiniGPT unhealthy" | mail -s alert you@example.com
+
+# Windows 任务计划程序：程序 python，参数 scripts/healthcheck.py --runs-dir runs
+```
+
+注意：巡检只读文件、不发请求；不会杀进程或改状态。
+
+### 32.2 备份与恢复 `scripts/backup_runs.py`
+
+```bash
+python scripts/backup_runs.py backup  --runs-dir runs --output backups/runs-20261202.zip   # 生成带 MANIFEST 的 zip
+python scripts/backup_runs.py backup  --runs-dir runs --runs en-debug,zh-debug            # 只备份指定运行
+python scripts/backup_runs.py verify  backups/runs-20261202.zip                            # 校验 MANIFEST 与每个文件 sha256
+python scripts/backup_runs.py restore backups/runs-20261202.zip --runs-dir runs --force    # 校验通过后恢复并覆盖同名运行
+python scripts/backup_runs.py list    --dir backups                                        # 列出现有备份与大小
+```
+
+规则：
+
+- 备份格式 `minigpt-runs-backup-v1`：zip 内 `MANIFEST.json` 记录每个 run 的相对路径、字节数、sha256，以及创建时间与源目录；`runs/` 下所有普通文件（含 checkpoint）都会打包，跳过符号链接。
+- `backup` 先写临时文件再 `os.replace`，中途失败不会留下半个归档；`verify` 会同时检查缺失文件、多余文件、哈希与字节数。
+- `restore` 先整体校验，再 **按 run** 解压到临时目录、原子替换（旧目录先改名备份，失败自动还原）；目标已存在时必须显式 `--force`。
+- 恢复前建议先 `backup` 当前 `runs/`，形成可回退点；恢复不会自动停止正在运行的任务，恢复前先在看板停止任务。
+- 建议策略：每次长训练结束、每次发布前、每周一次定时备份；备份文件本身放在另一块盘。
+
+### 32.3 性能基线 `scripts/benchmark.py`
+
+```bash
+python scripts/benchmark.py --quick                 # 小 batch、少迭代的快速测
+python scripts/benchmark.py --iterations 5          # 更多次采样，中位数更稳
+python scripts/benchmark.py --out-dir runs/_perf     # 指定输出目录（默认即此）
+```
+
+输出写入 `runs/_perf/baseline-<本地时间>.json`，顶层字段：`created_at`、`python`、`torch`、`platform`、`cpu_count`、`data_dir`、`iterations`、`quick`、`results`；`results` 里每项含 `median_ms`/`min_ms`/`max_ms`，覆盖 `data_batch`、`torch_train_step`、`pure_forward`、`pure_generate_8`、`torch_generate_8`、`api_health`、`api_list_runs`。用途：
+
+- 升级 torch、改数据管线、改采样内核后，同机对比中位数是否退化（例如 >20%）；
+- 不是性能承诺，不同机器/负载不可直接比较；
+- API 基准会临时启动一个本地 `DashboardApp`（回环端口），不写业务数据。
+- 本机基线（2026-12-02，`--quick`，16 线程，`runs/_perf/baseline-20261202-114509.json`）：data batch 0.01ms、torch train step 23.5ms、pure forward 22.7ms、pure generate 8 tokens 270ms、torch generate 8 tokens 26ms、API health 0.12ms、list_runs 3.5ms。只用于同机回归对比。
+
+### 32.4 验收报告 `scripts/acceptance.py`
+
+```bash
+python scripts/acceptance.py --fast      # 只跑关键守卫（版本/文档存在性/前端运行时等快检）
+python scripts/acceptance.py             # 版本/文档/全量 unittest/ruff/前端运行时 + 安全/故障注入/备份恢复演练
+python scripts/acceptance.py --with-wheel  # 额外构建 wheel 并做安装冒烟
+```
+
+报告写入 `runs/_acceptance/acceptance-<UTC时间>.{json,md}`，包含每项的名称、状态、耗时、摘要。完整模式（非 `--fast`）额外执行三项专项检查：`security`（审计修复/依赖策略/Bundle 守卫/Web 边界）、`fault_injection`（卡死/失败/损坏产物/进程终止）、`backup_restore`（真实备份→校验→恢复并逐字节比对）。退出码非 0 表示有失败项。发布前必须跑一次完整模式并把 Markdown 报告附在发布记录里。
+
+### 32.5 发布 `scripts/release.py`
+
+```bash
+python scripts/release.py              # 构建到 dist/release-<version>/：sdist + wheel + SHA256SUMS + release_manifest.json
+python scripts/release.py --check      # 复核已有产物：文件齐全、哈希/字节数一致、无多余文件
+python scripts/release.py --tag --yes  # 构建后创建本地 annotated tag v<version>（要求工作区干净）
+```
+
+产物（默认目录 `dist/release-<version>/`）：
+
+| 文件 | 说明 |
+|---|---|
+| `minigpt-<ver>.tar.gz` | sdist（优先用 `python -m build`，未安装 `build` 时回退 `setup.py sdist`） |
+| `minigpt-<ver>-py3-none-any.whl` | wheel（含 `web/`、`bundle_templates/`、`configs/`、`data/demo` 等包数据） |
+| `SHA256SUMS` | 两个产物的 sha256 |
+| `release_manifest.json` | 格式 `minigpt-release-v1`：版本、生成时间、Python 版本、git 提交（若有）、文件清单与哈希 |
+
+`--check` 只校验产物与 manifest 是否一致，不做安装/导入；安装冒烟由 `scripts/acceptance.py --with-wheel` 或 `tests/test_wheel_install.py` 负责。
+
+发布纪律：
+
+1. 先改 `pyproject.toml` 与 `minigpt/__init__.__version__`，再补 `CHANGELOG.md`；
+2. 跑 `python scripts/acceptance.py --with-wheel` 全量；
+3. 跑 `python scripts/release.py` 构建，再 `python scripts/release.py --check` 复核；
+4. 把 `release_manifest.json`、`SHA256SUMS` 与验收报告一起归档；
+5. 需要 tag 时显式 `--tag --yes`。脚本不会自动 push，push 由人决定。
+
+### 32.6 SFT 数据质检 `scripts/sft_data_qc.py`
+
+```bash
+python scripts/sft_data_qc.py --input data/demo_sft_en.jsonl
+python scripts/sft_data_qc.py --data-dir data/sft_demo_en --tokenizer-dir data/shakespeare_en
+python scripts/sft_data_qc.py --data-dir data/sft_demo_zh --tokenizer-dir data/zh_gutenberg --json --output runs/_data-qc/zh.json
+```
+
+检查项：
+
+| 级别 | 条件 |
+|---|---|
+| error（退出码 1） | JSON 坏行、缺 `q`/`a`、空问题/空答案、重复问题、三份切分缺文件/为空、同一 group 跨 train/val/test |
+| warn（退出码 0） | 答案短于 `--min-answer-chars`（默认 2）、重复答案比例 ≥50%、类别少于 3、tokenizer 覆盖率 <99% |
+
+报告含每份切分的条数、问/答长度 p50/p90、唯一问题/答案数、重复答案比、类别/来源分布、group 重叠预览与 tokenizer 未登录字符。它只读数据，不替代 `prepare_sft.py` 的切分与哈希校验，而是训练前的额外门禁。
+
+当前 demo 的真实情况（2026-12-02 实测，报告在 `runs/_data-qc/`）：三份数据均 **0 error** 通过；英文 `demo_sft_en` 已把数学/时间/数量答案改写为英文单词，Shakespeare V=68 tokenizer 的字符覆盖率 **99.98%**（warn 0，重训后 test empty 0.00、char_F1 0.260）；中文 demo 覆盖率约 99.92%（warn 120）；Alpaca-ZH 覆盖率约 99.99%（warn 1，类别单一）。历史英文 v1 的覆盖率是 95.6%（未登录 `0–9` 与 `+`），已由本轮回写消除。要彻底解决，需要在**重新准备预训练数据**时把 SFT train 文本加进 `--vocab_extra`（例如 `prepare.py --dataset shakespeare_en --vocab_extra data/sft_demo_en/train.jsonl`），然后重新训练；不要给已有 V=68 的 checkpoint 换 tokenizer，词表不一致会直接报错。
+
+### 32.7 多 seed 评估 `scripts/multi_seed_eval.py`
+
+```bash
+python scripts/multi_seed_eval.py --checkpoint runs/demo-en-sft/best.pt --seeds 1,2,3
+python scripts/multi_seed_eval.py --checkpoint runs/demo-en-sft/best.pt --stage sft --data_dir data/sft_demo_en --seeds 1,2,3,4,5
+```
+
+对同一 checkpoint 用多个 seed 重跑 `evaluate.py`（默认 `test` 集，可用 `--split val`），每个 seed 独立子进程；输出目录默认是 `<checkpoint 目录>/eval_<split>_multiseed/`（可 `--output` 覆盖），内含 `seed_<n>/evaluation.json`、`evaluation_multi_seed.json`（`format=minigpt-multi-seed-eval-v1`，聚合 `mean/std/min/max/n`）。用途：判断小模型指标波动是否大于配置差异，避免把噪声当提升。注意 test 集仍只用于最终评估，不要在调参循环里反复看 test。
+
+### 32.8 事故处置（runbook）
+
+| 症状 | 先做什么 | 再做什么 |
+|---|---|---|
+| 看板显示 running 但 loss 不动 | `healthcheck` 看 PID 是否存在、`console.log` 最后 50 行 | PID 不存在 → 看板“强制删除”；PID 存在但无输出 → 停止任务并保留现场，检查是否在长评估 |
+| 任务 failed | 读 `training_report.json.error` 与 `events.jsonl` 末尾 | 数据哈希/配置非法/零更新是常见原因；修复后从 `last` 恢复 |
+| 看板打不开/403 | 确认绑定地址与访问地址一致；反代场景加 `--allow-host` | `Host` 不在白名单会 403，这是预期安全行为 |
+| 生成一直转圈 | 看板“停止”会取消并杀 worker | 仍不退出 → 检查 `runs/_diagnostics.jsonl`，必要时重启服务 |
+| 导出失败 | 看错误信息是否“输出目录受保护” | 换输出目录；不要导出到 `runs/`、源码目录或 checkpoint 所在目录 |
+| Bundle `--verify` 失败 | 看是哈希不符、未登记文件还是字节码 | 删除包内 `__pycache__`/`.pyc`；哈希不符说明包被改动，重新导出 |
+| 磁盘将满 | `healthcheck` 会告警 | 备份后清理旧 `runs/`（先确认无运行任务），或迁移 `--runs_dir` |
+| 升级后行为异常 | 按 `CHANGELOG.md` 回滚安装包或源码 | 回滚后跑 `acceptance --fast` 确认环境正常 |
+
+**不要**为了“让告警消失”而删除 `status.json` 或改 `runs/` 里的状态文件；那会让看板和巡检失去事实来源。正确做法是停止任务、保留日志、修复根因。
+
+### 32.9 监控与告警建议
+
+- 最小方案：cron/任务计划定时跑 `healthcheck --json`，非零退出发邮件/IM；
+- 指标采集：`runs/<id>/metrics.csv`（train/val loss、lr、step）、`status.json`（心跳、pid）、`runs/_perf/baseline-*.json`（性能回归）；
+- 日志采集：`runs/_diagnostics.jsonl`（看板操作与推理错误）、`runs/<id>/console.log`；
+- 不要暴露看板到公网；内网部署也建议反代加 Basic Auth + TLS，并只允许固定来源网段。
+
+### 32.10 维护者须知：前端模块与样式布局
+
+前端没有构建链，浏览器直接加载 ESM。拆分为：
+
+```
+web/app.js                 入口：初始化 store → 注册各视图 → 启动路由
+web/js/store.js            全局 UI 状态（主题/暂停）
+web/js/dashboard.js        训练工作区（预训练/SFT 共用）
+web/js/train/state.js      工作区常量、状态、格式化与序号工具
+web/js/train/panels.js     状态/门禁/数据/事件/样本面板渲染
+web/js/generation.js       生成可视化视图
+web/js/generation/state.js 生成视图状态、参数与工具
+web/js/generation/pipeline.js 时间轴与采样管线渲染
+web/js/{data,eval,export,compare,projects,router,api}.js
+web/style.css              仅有序 @import
+web/css/{base,shell,generation,views,train,features,responsive}.css
+```
+
+约束：
+
+- 每个文件 < 2000 行，`tests/test_frontend_modules.py` 会检查；新增模块必须被入口或视图 import，否则 ESLint `no-undef` 或运行时冒烟会暴露；
+- 所有接口路径只能写在 `web/js/api.js`，视图不得拼 `/api/...`；
+- 样式按 `@import` 顺序层叠，新增样式放对应文件，不要往 `style.css` 里堆规则；
+- 改完前端至少跑：
+
+```bash
+cd tests && npx --no-install eslint .        # 需要一次性 npm install（node_modules 仅测试用，不随包发布）
+node tests/spa_smoke.mjs                     # jsdom 装载 index.html，切换 8 个路由，要求零未捕获异常
+python -m unittest tests.test_frontend_modules tests.test_spa_runtime -v
+```
+
+### 32.12 补丁流程、废弃与归档
+
+**补丁流程（每次改动都走同一套）：**
+
+1. 在分支上改代码，先补能复现问题的最小测试；
+2. 本地跑 `python -m unittest discover -s tests`、ruff、ESLint/jsdom（涉及前端时）；
+3. 更新 `CHANGELOG.md`（影响、迁移、回滚）与相关章节（CONSTRUCTION/MANUAL/SECURITY）；
+4. 跑 `python scripts/acceptance.py --with-wheel`，把报告归档到 `runs/_acceptance/`；
+5. 版本号三处同步（`pyproject.toml`、`minigpt/__init__.py`、CHANGELOG）；
+6. `python scripts/release.py` 构建并 `--check`，再决定是否打 tag；
+7. 回滚按 CHANGELOG 的“回滚方案”执行，不手工改 `dist/`。
+
+**事件分级与复盘：**
+
+| 级别 | 例子 | 响应 |
+|---|---|---|
+| SEV1 | 数据/权重被误删、看板可被公网无鉴权访问 | 立即停止服务、保留现场、按备份恢复、24h 内复盘 |
+| SEV2 | 训练卡死/失败、推理持续超时、磁盘将满 | 当天处理；能恢复则从 `last` 续训，不能则保留产物 |
+| SEV3 | 单个坏 run 产物、告警误报、文档漂移 | 例行修复；补测试防复发 |
+
+复盘至少记录：时间线、影响范围、根因、临时止损、永久修复、缺失的测试/监控。
+**不要**为了消除告警而删除 `status.json` 或篡改 `runs/` 状态。
+
+**废弃与归档：**
+
+- 数据：公开数据集（如 Alpaca-ZH，CC BY-NC）只缓存不提交；废弃时删除缓存并保留许可说明；
+- 模型：旧 bundle/checkpoint 先 `backup_runs.py` 备份再删除；`dist/` 只保留当前发布与一个上一版，用于回滚；
+- 依赖：升级前先改 `requirements.txt` 并重建 `requirements.lock.txt`，跑全量验收；废弃依赖必须同步删除代码引用与文档；
+- 运行产物：长期保留 `runs/<id>/training_report.json`、`status.json`、`evaluation.json`；大 checkpoint 可按备份策略归档后清理；
+- 退役：停止看板与任务 → 备份 `runs/` → 归档 `dist/` 与发布清单 → 删除本机数据/权重 → 在 CHANGELOG 标记退役版本。
+
+### 32.11 相关测试
+
+`tests/test_ops_scripts.py`（巡检/备份/恢复/基准）、`tests/test_release.py`（构建/校验/篡改检测）、`tests/test_acceptance.py`、`tests/test_multi_seed_eval.py`、`tests/test_sft_data_qc.py`、`tests/test_fault_injection.py`（卡死/失败/损坏产物/磁盘场景）、`tests/test_wheel_install.py`（安装冒烟）。完整清单以 `python -m unittest discover -s tests` 为准。

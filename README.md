@@ -6,8 +6,8 @@
 > 它**不是**训练好的聊天助手：仓库里的 demo 都是“方法演示”，默认只训练 **0.81M–1.5M** 参数的 debug 模型（英文 0.81M，中文 1.49M）。
 
 - 唯一长手册（零基础、全部命令、原理、实验、排错）：**[MANUAL.md](MANUAL.md)**
-- 施工合同（范围 / 验收 / 数据许可的唯一依据）：**[CONSTRUCTION.md](CONSTRUCTION.md)**
-- 当前实现：PyTorch 全流程、中英文 demo、SFT 双数据、Web 面板、模型打包；Stage 2 纯 Python 后端已接入（tiny 训练 / `.mgckpt` / 无 torch 推理，见 MANUAL 第 31 章）。10M 参考配置已在本机 CPU 跑完一次 5000 步预训练（`runs/pretrain_20261116_101424`，约 14 小时，best val 1.4052），但未做 10M 的 SFT/评估；纯后端的大模型训练（0.81M/10M）不实用、不包含。
+- 施工合同：**[CONSTRUCTION.md](CONSTRUCTION.md)**；变更/回滚：**[CHANGELOG.md](CHANGELOG.md)**；安全边界：**[SECURITY.md](SECURITY.md)**
+- 当前实现：PyTorch 全流程、中英文 demo、SFT 双数据、Web 面板、模型打包；Stage 2 纯 Python 后端已接入（tiny 训练 / `.mgckpt` / 无 torch 推理，见 MANUAL 第 31 章）。10M 参考配置已在本机 CPU 跑完 5000 步预训练（`runs/pretrain_20261116_101424`，约 14 小时，best val 1.4052），并做了 10M SFT（上限 2000 步，patience=5 在 1000 步早停，best val 1.3632）+ 3-seed test；未做正式终评。纯后端的大模型训练（0.81M/10M）不实用、不包含。
 
 ## 这是什么 / 不是什么
 
@@ -98,10 +98,10 @@ python dist/minigpt-en-sft/serve.py --port 8000
 
 ## 当前能力与边界
 
-- 能跑：数据准备、字符级 tokenizer、预训练、SFT、val/test 评估、chat、Web 面板、checkpoint 恢复、模型包导出；前端是原生 ESM + SPA，按流水线阶段分页签（数据 / 预训练 / SFT / 评测 / 生成 / 导出；前三个之外均为只读扫描，生成页是逐 token 流式渲染 + 采样过程分解 + 分支），生成过程也可用 `chat.py --stream` / `visualize.py` 查看；Stage 2 纯后端已接入 CLI：`pretrain.py --preset pure_debug_en` 可训练 tiny 模型并写 `.mgckpt`，`chat.py`/`evaluate.py` 按后缀分派；bundle 也可用 `--engine pure` 无 torch 推理。
-- 当前参考结果：英文 debug 预训练 best val **1.954**（test PPL 7.33）、中文 best val **5.078**（test PPL 175.16）、mini-run PASS；英文 10M 预训练 best val **1.4052**（未做 10M 的 SFT/评估）；SFT 英文 test exact_match=0、中文空回答率 0.64，只证明管道可用。
-- 当前规模：0.81M debug 权重可训练/导出；10M（6 层/6 头/384 维/block 256）已在本机 CPU 完整预训练 5000 步（best val 1.4052，约 14 小时），但未做 10M 的 SFT/评估。
-- 当前测试：`python -m unittest discover -s tests` 全过（501 项，以实际运行为准）；看板支持 新建任务 / 启动任务 / 停止任务 / 删除任务（原子操作）与表单/JSON 双模式配置。
+- 能跑：数据准备、字符级 tokenizer、预训练、SFT、val/test 评估、chat、Web 面板、checkpoint 恢复、模型包导出；前端是原生 ESM + SPA，按流水线阶段分页签（项目 / 数据 / 预训练 / SFT / 评测 / 生成 / 对比 / 导出；项目/数据/导出为只读扫描，评测页可发起后台评估，生成页是逐 token 流式渲染 + 采样过程分解 + 分支，对比页可服务端取消），生成过程也可用 `chat.py --stream` / `visualize.py` 查看；Stage 2 纯后端已接入 CLI：`pretrain.py --preset pure_debug_en` 可训练 tiny 模型并写 `.mgckpt`，`chat.py`/`evaluate.py` 按后缀分派；bundle 也可用 `--engine pure` 无 torch 推理。
+- 当前参考结果：英文 debug 预训练 best val **1.962**（test PPL 7.19）、中文 best val **5.081**（test PPL 170.8）、mini-run PASS；英文 10M 预训练 best val **1.4052**；10M SFT 1000 步早停 best val **1.3632**、test answer PPL **6.06**、3-seed char_F1 **0.189±0.032**、empty **0.417±0.024**；0.81M SFT 英文 test empty 0.00/char_F1 0.260、中文 empty 0.36、exact_match=0，只证明管道可用。
+- 当前规模：0.81M debug 权重可训练/导出；10M（6 层/6 头/384 维/block 256）已在本机 CPU 完整预训练 5000 步（best val 1.4052，约 14 小时），SFT 跑 1000 步后按 patience=5 早停（best val 1.3632，best@500）；2000 步上限未跑满，未做正式终评。
+- 当前测试：`python -m unittest discover -s tests` 全过（约 600 项，本机实测 604 项通过/4 项按环境跳过；不再依赖被忽略的 `dist/`）；看板支持 新建任务 / 启动任务 / 停止任务 / 停止并续训 / 删除任务（原子操作）与表单/JSON 双模式配置。
 - 当前不包含：纯后端的大模型训练（0.81M/10M 在纯 Python 下不可行）、严格 `transformers` 兼容、BPE/子词 tokenizer、HF Hub 上传。
 
 ## 工作区结构
@@ -111,10 +111,10 @@ MiniGPT/
 ├─ README / MANUAL / CONSTRUCTION / LICENSE
 ├─ prepare... / pretrain... / chat... / visualize... / export... / dashboard...   CLI 入口
 ├─ minigpt/ 核心包（config/data/model/training/backends/web/pure）  web/ 前端
-├─ bundle_templates/ 包内运行器模板   scripts/ demo 数据生成   tests/ 501 项
+├─ bundle_templates/ 包内运行器模板   scripts/ demo 数据生成与发布同步   tests/ 全量 unittest
 ├─ data/ 语料与预处理产物   runs/ 实验档案   dist/ 模型包   screenshots/ 截图
 ```
 
-- `data/`、`runs/`、`configs/`、`dist/` 是**运行产物**，不进 git；源码/文档/测试/demo JSONL 才进。`minigpt/cli/` + `pyproject.toml` 提供 `minigpt-pretrain` 等规范控制台入口（与根脚本同一实现，旧调用不变）。
+- `data/`、`runs/`、`configs/`、`dist/` 是**运行产物**，不进 git；源码/文档/测试/demo JSONL 才进。`minigpt/cli/` + `pyproject.toml` 提供 `minigpt-pretrain` 等规范控制台入口（与根脚本同一实现，旧调用不变）；wheel 由 `setup.py` 把 `bundle_templates/`、`web/`、`requirements.txt`、`LICENSE` 复制进包内 `_data/`，安装后 export/dashboard 不依赖仓库目录。
 - 重新生成数据 / 权重 / 包用 `prepare.py` / `pretrain.py` / `export.py`；无 `docs/` 长文目录，唯一长手册 `MANUAL.md`，计划 / 验收在 `CONSTRUCTION.md`。
 
