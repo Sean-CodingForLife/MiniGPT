@@ -1,22 +1,55 @@
+# ---- 虚拟环境与构建产物 ----
 .venv/
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# ---- Python 字节码与测试 / 工具缓存 ----
 __pycache__/
 *.py[cod]
-*.egg-info/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ---- 运行产物：由 CLI / 看板重建，不入库 ----
 runs/
 configs/
-dist/
-data/raw/
-data/shakespeare_en/
-data/zh_gutenberg/
-data/sft_demo_en/
-data/sft_demo_zh/
-data/sft_alpaca_zh/
-data/sft_10m/
+
+# ---- 数据目录：只保留仓库内置 demo JSONL，下载与预处理产物一律不入库 ----
+data/*
+!data/demo_eval_en.jsonl
+!data/demo_eval_zh.jsonl
+!data/demo_sft_en.jsonl
+!data/demo_sft_zh.jsonl
+
+# ---- 测试与工具临时目录：统一忽略，避免临时产物散落到仓库根 ----
+.tmp/
+tmp*/
+minigpt-*/
+torchinductor_*/
+
+# ---- 日志、二进制模型与其他临时文件 ----
 *.log
 *.out
-torchinductor_*/
-minigpt-jobs-*/
-minigpt-b4-runid-*/
-minigpt-*-*/
-tmp*/
+*.tmp
+*.pt
+*.mgckpt
+
+# ---- 操作系统与编辑器噪音 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.orig
+*.rej
+.idea/
+.vscode/
+
+# ---- 前端测试工具（jsdom/eslint 仅开发/CI 使用，不入库） ----
+node_modules/
+package-lock.json

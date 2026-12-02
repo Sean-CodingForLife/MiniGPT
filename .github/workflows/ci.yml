@@ -1,0 +1,130 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 测试全部使用合成数据，不依赖联网下载语料。
+  PYTHONUNBUFFERED: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  lint:
+    name: lint / compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install lint tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ruff
+      - name: Compile all sources
+        # 语法错误 / 编码问题在最早阶段失败，不必等完整测试。
+        run: python -m compileall -q minigpt *.py scripts tests
+      - name: Ruff (pyflakes-class: syntax & undefined names)
+        run: ruff check --select E9,F63,F7,F82 --exclude .venv,.tmp,dist,runs,data .
+
+  test:
+    name: test (${{ matrix.os }} / py${{ matrix.python }})
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.11"
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: windows-latest
+            python: "3.12"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install runtime dependency
+        # 唯一运行时依赖（精确钉住）；CPU 版 torch 见 requirements.txt 注释。
+        # wheel 只用于 test_wheel_install 的构建冒烟（不进运行时依赖）。
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt wheel
+      - name: Unit tests (stdlib unittest, includes wheel install smoke)
+        run: python -m unittest discover -s tests -v
+      - name: Upload test temp dir on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tmp-${{ matrix.os }}-py${{ matrix.python }}
+          path: .tmp
+          if-no-files-found: ignore
+          retention-days: 7
+
+  frontend:
+    name: frontend (eslint + jsdom)
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install test-only frontend tools
+        # 只用于 lint 与 jsdom 冒烟，不进运行时依赖，也不生成构建产物。
+        run: npm install --no-save --no-audit --no-fund eslint globals jsdom
+      - name: ESLint (undefined names / duplicate keys)
+        run: npx eslint --config tests/eslint.config.mjs web/app.js web/js
+      - name: SPA runtime smoke (jsdom, all 8 routes)
+        run: node tests/spa_smoke.mjs
+
+  coverage:
+    name: coverage gate
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt coverage
+      - name: Measure coverage (floor 70%)
+        # 当前基线约 80%；70% 是防回退下限，不是质量目标。
+        run: |
+          python -m coverage run --source=minigpt -m unittest discover -s tests
+          python -m coverage report --fail-under=70
+
+  dist-guard:
+    name: dist sync (optional)
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Check dist/ drift (skips when dist/ is not committed)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          if [ -d dist ]; then
+            python scripts/build_dist.py --check
+          else
+            echo "dist/ 未构建（干净克隆的正常状态），跳过发布包漂移检查"
+          fi

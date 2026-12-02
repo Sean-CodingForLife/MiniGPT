@@ -1,0 +1,13 @@
+# sdist 必须包含运行时资源，否则“从 sdist 构建 wheel”会缺少模板/前端。
+include LICENSE
+include README.md
+include requirements.txt
+include requirements.lock.txt
+include bundle_templates/*.py
+recursive-include web *
+recursive-include tests *.py *.mjs
+recursive-include scripts *.py
+include MANUAL.md
+include CONSTRUCTION.md
+include CHANGELOG.md
+global-exclude __pycache__ *.py[cod] .DS_Store

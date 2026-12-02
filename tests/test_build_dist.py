@@ -14,7 +14,6 @@ import io
 import json
 import shutil
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -25,6 +24,7 @@ sys.modules["build_dist"] = build_dist
 _SPEC.loader.exec_module(build_dist)
 
 from minigpt.bundle import RUNTIME_FILES, TEMPLATES  # noqa: E402
+from tests._tmp import temp_dir
 
 
 def sha256(path: Path) -> str:
@@ -62,7 +62,7 @@ class BuildDistSyncTests(unittest.TestCase):
     """覆盖 BuildDistSyncTests 相关行为。"""
     def test_sync_refreshes_drifted_files_and_manifest(self) -> None:
         """验证 同步、清单 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             root = Path(tmp)
             bundle = make_mini_dist(root)
             manifest_path = bundle / "MANIFEST.json"
@@ -102,7 +102,7 @@ class BuildDistSyncTests(unittest.TestCase):
 
     def test_sync_is_idempotent(self) -> None:
         """验证 同步 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             root = Path(tmp)
             make_mini_dist(root)
             self.assertEqual(build_dist.sync_dist(root=ROOT, dist_dir=root / "dist"), [])
@@ -115,14 +115,14 @@ class BuildDistCheckTests(unittest.TestCase):
     """覆盖 BuildDistCheckTests 相关行为。"""
     def test_check_passes_on_synced_dist(self) -> None:
         """验证 dist 目录 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             root = Path(tmp)
             make_mini_dist(root)
             self.assertEqual(build_dist.check_dist(root=ROOT, dist_dir=root / "dist"), [])
 
     def test_check_lists_drift_and_missing(self) -> None:
         """验证 漂移检测 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             root = Path(tmp)
             bundle = make_mini_dist(root)
             (bundle / "minigpt" / "models" / "gpt.py").write_text("# drifted\n", encoding="utf-8")
@@ -135,7 +135,7 @@ class BuildDistCheckTests(unittest.TestCase):
 
     def test_main_check_exit_codes(self) -> None:
         """验证 `test_main_check_exit_codes` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             root = Path(tmp)
             make_mini_dist(root)
             dist_dir = root / "dist"
@@ -152,7 +152,7 @@ class BuildDistCheckTests(unittest.TestCase):
 
     def test_main_sync_then_check(self) -> None:
         """验证 同步 相关行为。"""
-        with tempfile.TemporaryDirectory() as tmp:
+        with temp_dir() as tmp:
             root = Path(tmp)
             bundle = make_mini_dist(root)
             (bundle / "requirements.txt").write_text("torch==0.0.0\n", encoding="utf-8")

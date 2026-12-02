@@ -1,23 +1,22 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "minigpt"
-version = "0.1.0"
+# 与 minigpt.__version__ 保持一致（发布守卫会检查两者相同）。
+version = "1.0.0"
 description = "A from-scratch mini GPT: data prep, pretraining, SFT, evaluation, CLI and web dashboard."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "torch==2.15.0",
 ]
 
-[project.optional-dependencies]
-dev = [
-    # 全量测试仅需标准库 unittest；此处的 pytest 供习惯 pytest 的开发者选用。
-    "pytest>=7",
-]
+# 测试只使用标准库 unittest；不提供 pytest 可选依赖（避免两套测试入口漂移）。
+# 开发工具（lint/类型检查）由 CI 配置显式安装，不进入运行时依赖图。
 
 # 规范入口：由 minigpt.cli 暴露，最终复用仓库根脚本中的同一 main 实现。
 # 命令名与脚本名一致，便于从 `python <name>.py` 平滑迁移，且不与现有引用冲突。
@@ -52,3 +51,14 @@ py-modules = [
     "visualize",
     "_bootstrap",
 ]
+
+[tool.ruff]
+# 本地与 CI 共用同一套静态检查配置（ruff 只作为开发/CI 工具，不进运行时依赖）。
+line-length = 120
+target-version = "py310"
+exclude = [".venv", ".tmp", "build", "dist", "runs", "data", "screenshots"]
+
+[tool.ruff.lint]
+# 只启用“一定是 bug”的规则：语法错误、未定义名、重复定义、未使用的 f-string 占位。
+# 不做格式/风格强制，避免为满足 lint 而产生大面积与功能无关的改动。
+select = ["E9", "F63", "F7", "F82"]
