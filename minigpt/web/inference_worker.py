@@ -94,10 +94,12 @@ def _repetition_controls(request: dict) -> tuple[float, int]:
 
 
 def _generate_with_controls(bundle, request: dict, prefix: list[int]) -> dict:
-    """启用重复控制时的生成路径：backend.generate 支持惩罚参数。
+    """启用重复控制时的生成路径：backend.generate_stream 支持惩罚参数。
 
     注意力/采样逐步跟踪（iter_trace）不支持这两个参数，因此该路径只产出
     最终文本（steps 为空、attention 为空），协议字段与 batch 模式保持一致。
+    结束原因由流式事件直接得出（EOS / 停止序列 / 跑满上限），不能靠
+    “最后一个 token 是不是 EOS” 猜测——EOS 本身不会进入输出。
     """
 
     repetition_penalty, no_repeat_ngram_size = _repetition_controls(request)
@@ -110,7 +112,9 @@ def _generate_with_controls(bundle, request: dict, prefix: list[int]) -> dict:
     max_new_tokens = int(request.get("max_new_tokens", 24))
     eos_id = getattr(tokenizer, "eos_id", None)
     started = time.perf_counter()
-    generated = bundle.backend.generate(
+    continuation_ids: list[int] = []
+    reason = "max_tokens"
+    for item in bundle.backend.generate_stream(
         bundle.model,
         prompt_ids,
         max_new_tokens=max_new_tokens,
@@ -120,16 +124,25 @@ def _generate_with_controls(bundle, request: dict, prefix: list[int]) -> dict:
         eos_id=eos_id,
         repetition_penalty=repetition_penalty,
         no_repeat_ngram_size=no_repeat_ngram_size,
-    )
+    ):
+        if item.get("finished"):
+            if item.get("stop_sequence"):
+                reason = "stop_sequence"
+                stop = item.get("stop_sequence_ids") or []
+                trim = min(max(len(stop) - 1, 0), len(continuation_ids))
+                if trim:
+                    del continuation_ids[-trim:]
+            elif eos_id is not None and int(item["token_id"]) == eos_id:
+                reason = "eos"
+            break
+        continuation_ids.append(int(item["token_id"]))
     elapsed_ms = (time.perf_counter() - started) * 1000.0
-    continuation_ids = generated[len(prompt_ids) :]
     continuation = tokenizer.decode(continuation_ids, skip_special=True).strip()
-    reason = "eos" if eos_id is not None and continuation_ids and continuation_ids[-1] == eos_id else "max_tokens"
     return {
         "steps": [],
         "final": {
             "step": len(continuation_ids),
-            "context": [tokenizer.token_repr(token_id) for token_id in generated[-32:]],
+            "context": [tokenizer.token_repr(token_id) for token_id in (prompt_ids + continuation_ids)[-32:]],
             "attention": [],
             "continuation": continuation,
             "steps": len(continuation_ids),

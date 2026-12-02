@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -119,7 +120,11 @@ class InferenceProcessMixin:
 
         if not self._inference_slots.acquire(blocking=False):
             raise ApiError(429, "推理并发已达上限，请稍后重试")
-        command = self._inference_command()
+        try:
+            command = self._inference_command()
+        except BaseException:
+            self._inference_slots.release()
+            raise
         try:
             process = subprocess.Popen(
                 command,
@@ -133,11 +138,16 @@ class InferenceProcessMixin:
                 errors="replace",
                 bufsize=1,
             )
-        except FileNotFoundError as exc:
-            # acquire 已成功：失败路径必须归还槽位，否则并发额度永久减少。
+        except BaseException as exc:
+            # acquire 已成功：任何失败路径（缺解释器、权限、参数、内存……）
+            # 都必须归还槽位，否则并发额度会永久减少直到进程重启。
             self._inference_slots.release()
-            self.log_diagnostic("inference interpreter not found", detail=command[0], exc=exc)
-            raise ApiError(500, "找不到推理解释器，请检查看板的 Python 配置") from exc
+            if not isinstance(exc, Exception):  # KeyboardInterrupt/SystemExit 原样上抛
+                raise
+            self.log_diagnostic("inference worker failed to start", detail=command[0], exc=exc)
+            if isinstance(exc, FileNotFoundError):
+                raise ApiError(500, "找不到推理解释器，请检查看板的 Python 配置") from exc
+            raise ApiError(500, f"无法启动推理子进程: {type(exc).__name__}") from exc
         with self._inference_lock:
             self._inference_processes.add(process)
             self._inference_stderr[process] = _StderrCapture(process.stderr)
@@ -201,26 +211,67 @@ class InferenceProcessMixin:
         return f"推理子进程失败（exit={process.returncode}）"
 
     def _run_inference_worker(self, request: dict[str, Any]) -> dict[str, Any]:
-        """在线程中运行推理 worker 并转发事件。"""
+        """在线程中运行推理 worker 并转发事件。
+
+        参数对比会在 request 里带上内部标记 ``_request_id``：进程句柄登记到
+        ``_compare_active_processes``，取消接口可以直接 kill 正在跑的那一组
+        （浏览器 abort 只能断开连接，不会停服务端计算）。
+        """
         command = self._inference_command()
+        request_id = str(request.get("_request_id") or "")
         try:
-            completed = subprocess.run(
+            process = subprocess.Popen(
                 command,
-                input=json.dumps(request, ensure_ascii=False),
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
                 cwd=str(self.project_root),
                 env=self._inference_env(),
-                capture_output=True,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
-                timeout=INFERENCE_TIMEOUT_S,
             )
         except FileNotFoundError as exc:
             self.log_diagnostic("inference interpreter not found", detail=command[0], exc=exc)
             raise ApiError(500, "找不到推理解释器，请检查看板的 Python 配置") from exc
-        except subprocess.TimeoutExpired as exc:
-            self.log_diagnostic("inference timeout", detail=json.dumps(request, ensure_ascii=False), exc=exc)
-            raise ApiError(504, f"生成超时（>{INFERENCE_TIMEOUT_S:.0f}s）") from exc
+        if request_id:
+            with self._compare_lock:
+                self._compare_active_processes[request_id] = process
+        try:
+            if process.stdin is not None:
+                try:
+                    process.stdin.write(json.dumps(request, ensure_ascii=False))
+                    process.stdin.close()
+                except OSError as exc:
+                    process.kill()
+                    process.communicate()
+                    raise ApiError(500, "无法向推理子进程写入请求") from exc
+            deadline = time.monotonic() + INFERENCE_TIMEOUT_S
+            while True:
+                try:
+                    stdout, stderr = process.communicate(timeout=0.05)
+                    break
+                except subprocess.TimeoutExpired:
+                    if request_id:
+                        with self._compare_lock:
+                            cancel = self._compare_cancels.get(request_id)
+                        if cancel is not None and cancel.is_set():
+                            process.kill()
+                            process.communicate()
+                            raise ApiError(499, "参数对比已取消") from None
+                    if time.monotonic() >= deadline:
+                        self.log_diagnostic(
+                            "inference timeout",
+                            detail=json.dumps(request, ensure_ascii=False),
+                        )
+                        process.kill()
+                        process.communicate()
+                        raise ApiError(504, f"生成超时（>{INFERENCE_TIMEOUT_S:.0f}s）") from None
+        finally:
+            if request_id:
+                with self._compare_lock:
+                    self._compare_active_processes.pop(request_id, None)
+        completed = subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
         if completed.returncode != 0:
             self.log_diagnostic(
                 f"inference worker exit={completed.returncode}",

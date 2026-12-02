@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import json
-import tempfile
 import unittest
 from pathlib import Path
 
 from minigpt.web import stages
 from minigpt.web.server import ApiError, DashboardApp
+from tests._tmp import temp_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -147,7 +147,7 @@ def make_export(directory: Path, name: str = "pkg") -> None:
 class DatasetScanTests(unittest.TestCase):
     """覆盖 DatasetScanTests 相关行为。"""
     def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = temp_dir()
         self.root = Path(self.tmp.name)
         self.data_dir = self.root / "data"
         make_pretrain_dataset(self.data_dir / "corpus")
@@ -196,7 +196,7 @@ class DatasetScanTests(unittest.TestCase):
 class EvaluationScanTests(unittest.TestCase):
     """覆盖 EvaluationScanTests 相关行为。"""
     def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = temp_dir()
         self.root = Path(self.tmp.name)
         self.runs_dir = self.root / "runs"
         make_evaluation(self.runs_dir / "demo")
@@ -233,7 +233,7 @@ class EvaluationScanTests(unittest.TestCase):
 class ExportScanTests(unittest.TestCase):
     """覆盖 ExportScanTests 相关行为。"""
     def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = temp_dir()
         self.root = Path(self.tmp.name)
         self.dist_dir = self.root / "dist"
         make_export(self.dist_dir / "pkg")
@@ -269,7 +269,7 @@ class ExportScanTests(unittest.TestCase):
 class StageAppTests(unittest.TestCase):
     """覆盖 StageAppTests 相关行为。"""
     def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = temp_dir()
         self.root = Path(self.tmp.name)
         self.data_dir = self.root / "data"
         self.runs_dir = self.root / "runs"

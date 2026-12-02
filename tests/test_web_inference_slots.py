@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -19,6 +18,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from minigpt.web.server import MAX_INFERENCE_CONCURRENCY, ApiError, DashboardApp  # noqa: E402
+from tests._tmp import temp_dir
 
 PYTHON = sys.executable
 
@@ -28,7 +28,7 @@ class InferenceSlotTests(unittest.TestCase):
 
     def setUp(self) -> None:
         # 用临时目录充当 project_root，避免测试读写真实 runs/data 目录。
-        self._tmp = tempfile.TemporaryDirectory(prefix="minigpt-slots-")
+        self._tmp = temp_dir(prefix="minigpt-slots-")
         self.root = Path(self._tmp.name)
         (self.root / "runs").mkdir()
         (self.root / "data").mkdir()

@@ -15,7 +15,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 import unittest
@@ -28,6 +27,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from minigpt.training.job_manager import RUN_ID_PATTERN, validate_config_name  # noqa: E402
 from minigpt.web.server import create_server  # noqa: E402
+from tests._tmp import temp_dir
 
 PYTHON = sys.executable
 FIXED_TS = "2026-11-11T10:00:00+00:00"
@@ -248,7 +248,7 @@ class DashboardServerTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls._tmp = tempfile.TemporaryDirectory(prefix="minigpt-web-")
+        cls._tmp = temp_dir(prefix="minigpt-web-")
         root = Path(cls._tmp.name)
         cls.runs_dir = root / "runs"
         cls.runs_dir.mkdir(parents=True)
@@ -398,11 +398,13 @@ class DashboardServerTest(unittest.TestCase):
 
     def test_frontend_has_no_external_urls(self):
         """验证 `test_frontend_has_no_external_urls` 对应的行为约定。"""
-        for name in ("index.html", "app.js", "style.css"):
-            text = (PROJECT_ROOT / "web" / name).read_text(encoding="utf-8").lower()
-            self.assertNotIn("http://", text, f"{name} 不应包含外部 URL")
-            self.assertNotIn("https://", text, f"{name} 不应包含外部 URL")
-            self.assertNotIn("//cdn.", text, f"{name} 不应引用 CDN")
+        files = [PROJECT_ROOT / "web" / name for name in ("index.html", "app.js", "style.css")]
+        files.extend(sorted((PROJECT_ROOT / "web" / "css").glob("*.css")))
+        for path in files:
+            text = path.read_text(encoding="utf-8").lower()
+            self.assertNotIn("http://", text, f"{path.name} 不应包含外部 URL")
+            self.assertNotIn("https://", text, f"{path.name} 不应包含外部 URL")
+            self.assertNotIn("//cdn.", text, f"{path.name} 不应引用 CDN")
         index_text = (PROJECT_ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn("/static/vendor/chart.umd.min.js", index_text)
 
@@ -907,7 +909,7 @@ class DashboardCliTest(unittest.TestCase):
 
     def test_port_zero_end_to_end(self):
         """验证 `test_port_zero_end_to_end` 对应的行为约定。"""
-        with tempfile.TemporaryDirectory(prefix="minigpt-cli-") as tmp:
+        with temp_dir(prefix="minigpt-cli-") as tmp:
             root = Path(tmp)
             process = subprocess.Popen(
                 [
